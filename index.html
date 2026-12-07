@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>魔物轉生錄：全按鍵純文字 RPG（v21）</title>
+<title>魔物轉生錄：全按鍵純文字 RPG（v22）</title>
 <style>
   :root {
     --bg: #0f131b;
@@ -602,7 +602,7 @@
         <div class="bar-track"><div class="bar-fill fill-mp" id="barMp" style="width:100%;"></div></div>
       </div>
       <div>
-        <div class="bar-head"><span>⚡ 體力 (每5分鐘+1，離線/斷網亦計算)</span><span id="txtStamina">100% (100/100)</span></div>
+        <div class="bar-head"><span>⚡ 體力 (每1分鐘+1)</span><span id="txtStamina">300 / 300</span></div>
         <div class="bar-track"><div class="bar-fill fill-stamina" id="barStamina" style="width:100%;"></div></div>
       </div>
       <div>
@@ -620,23 +620,19 @@
 
   <!-- 基本出動指令 -->
   <div class="card">
-    <div class="title-row">🎮 基本出動指令 (每次消耗 5% 體力)</div>
+    <div class="title-row">🎮 基本出動指令 (每次消耗 15 體力)</div>
     <div class="cmd-list" id="cmdListBox">
       <button class="cmd-btn cmd-adv" id="cmdAdventure">
         <div class="cmd-name">🧭 冒險</div>
-        <div class="cmd-sub">消耗5%體力｜遭遇敵對魔物戰鬥，另有 5% 機率觸發奇遇（古蹟傳承／靈泉洗禮）</div>
       </button>
       <button class="cmd-btn cmd-exp" id="cmdExplore">
         <div class="cmd-name">🔍 探索</div>
-        <div class="cmd-sub">消耗5%體力｜不獲得經驗值，只尋找食物與屬性寶物存入背包</div>
       </button>
       <button class="cmd-btn" id="cmdTrain">
         <div class="cmd-name">💪 訓練</div>
-        <div class="cmd-sub">消耗5%體力｜自行選擇培訓方向鍛鍊基礎能力並提升等級（不會觸發進化）</div>
       </button>
       <button class="cmd-btn" id="cmdBag">
         <div class="cmd-name">🍖 進食 / 背包</div>
-        <div class="cmd-sub" id="bagSubText">目前持有 0 件道具 (食用食物或吞食寶物獲取進化能量與技能)</div>
       </button>
     </div>
 
@@ -917,6 +913,10 @@ const STORY_ENGINE = (() => {
 /**
  * 3. 道具資料庫
  */
+const BUFF_DURATION_MS = 30 * 60 * 1000; // 30分鐘
+const STAMINA_MAX = 300;
+const STAMINA_COST = 15;
+
 const ITEM_CATALOG = {
   wildBerry: {
     id: "wildBerry",
@@ -925,9 +925,12 @@ const ITEM_CATALOG = {
     attrTag: "自然",
     hpHeal: 45,
     mpHeal: 15,
-    evoGain: 4,
+    staminaHeal: 12,
+    tempAtk: 4,
+    tempDef: 2,
+    evoGain: 0,
     rarity: "普通食物",
-    desc: "恢復 45 血量、15 魔力，並提供 +4 進化能量。"
+    desc: "恢復45血量、15魔力、+12體力；30分鐘內暫時+4攻擊、+2防禦（無進化能量）。"
   },
   honeyMeat: {
     id: "honeyMeat",
@@ -936,9 +939,12 @@ const ITEM_CATALOG = {
     attrTag: "力量",
     hpHeal: 90,
     mpHeal: 25,
-    evoGain: 7,
+    staminaHeal: 24,
+    tempAtk: 8,
+    tempDef: 6,
+    evoGain: 0,
     rarity: "精良食物",
-    desc: "恢復 90 血量、25 魔力，並提供 +7 進化能量。"
+    desc: "恢復90血量、25魔力、+24體力；30分鐘內暫時+8攻擊、+6防禦（無進化能量）。"
   },
   holyCrystal: {
     id: "holyCrystal",
@@ -947,10 +953,18 @@ const ITEM_CATALOG = {
     attrTag: "聖光",
     hpHeal: 40,
     mpHeal: 40,
-    evoGain: 18,
-    rarity: "稀有寶物",
+    evoChance: 0.45,
+    evoGainMin: 2,
+    evoGainMax: 6,
+    statChance: 0.65,
+    atkGain: 3,
+    defGain: 2,
+    attrOverride: "聖光 / 靈動",
+    bloodlineOverride: "聖輝靈脈・聖光共鳴血統",
+    skillChance: 0.45,
     skillPool: ["聖光治癒", "淨化衝擊", "神聖護盾"],
-    desc: "吞食後 +18 進化能量（偏向聖靈路線），並隨機領悟聖光系技能。"
+    rarity: "稀有寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與聖光技能。"
   },
   mutCore: {
     id: "mutCore",
@@ -959,10 +973,18 @@ const ITEM_CATALOG = {
     attrTag: "異變",
     hpHeal: 30,
     mpHeal: 30,
-    evoGain: 22,
-    rarity: "史詩寶物",
+    evoChance: 0.5,
+    evoGainMin: 3,
+    evoGainMax: 8,
+    statChance: 0.7,
+    atkGain: 4,
+    defGain: 3,
+    attrOverride: "混沌 / 晶化",
+    bloodlineOverride: "畸變源核・混沌裂變血統",
+    skillChance: 0.5,
     skillPool: ["基因超頻", "晶刺齊射", "虛空閃現"],
-    desc: "吞食後 +22 進化能量（偏向畸變路線），並隨機領悟異變系技能。"
+    rarity: "史詩寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與異變技能。"
   },
   abyssPearl: {
     id: "abyssPearl",
@@ -971,10 +993,18 @@ const ITEM_CATALOG = {
     attrTag: "深淵",
     hpHeal: 20,
     mpHeal: 50,
-    evoGain: 25,
-    rarity: "史詩寶物",
+    evoChance: 0.55,
+    evoGainMin: 4,
+    evoGainMax: 9,
+    statChance: 0.72,
+    atkGain: 5,
+    defGain: 3,
+    attrOverride: "暗影 / 深淵",
+    bloodlineOverride: "深淵魔珠・暗蝕歸墟血統",
+    skillChance: 0.52,
     skillPool: ["暗影侵蝕", "魔焰爆裂", "深淵汲取"],
-    desc: "吞食後 +25 進化能量（偏向魔化路線），並隨機領悟深淵系技能。"
+    rarity: "史詩寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與深淵技能。"
   },
   godRelic: {
     id: "godRelic",
@@ -983,29 +1013,37 @@ const ITEM_CATALOG = {
     attrTag: "神魔",
     hpHeal: 100,
     mpHeal: 100,
-    evoGain: 40,
-    rarity: "傳說寶物",
+    evoChance: 0.75,
+    evoGainMin: 6,
+    evoGainMax: 14,
+    statChance: 0.85,
+    atkGain: 8,
+    defGain: 7,
+    attrOverride: "創世 / 混沌神魔",
+    bloodlineOverride: "太古神魔・萬象本源血統",
+    skillChance: 0.65,
     skillPool: ["太古龍威", "神魔共鳴", "滅世雷霆"],
-    desc: "極度稀有的太古寶物！吞食後大幅增加 +40 進化能量，並高機率領悟強力技能。"
+    rarity: "傳說寶物",
+    desc: "吞食有機率獲得進化能量、能力、屬性、血脈與太古技能。"
   }
 };
 
 /**
  * 4. 背景自動存檔與離線/斷網每5分鐘回復1點體力管理器
  */
-const STAMINA_REGEN_MS = 5 * 60 * 1000;
+const STAMINA_REGEN_MS = 1 * 60 * 1000;
 
 const AUTO_SAVE = (() => {
-  const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V21";
-  const SNAPSHOT_KEY = "ABYSS_EVOLUTION_SNAPSHOTS_V21";
-  const SNAP_TS_KEY = "ABYSS_EVOLUTION_LAST_WRITE_TS_V21";
+  const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V22";
+  const SNAPSHOT_KEY = "ABYSS_EVOLUTION_SNAPSHOTS_V22";
+  const SNAP_TS_KEY = "ABYSS_EVOLUTION_LAST_WRITE_TS_V22";
 
   function newCharacterState() {
     const randLowId = Math.floor(Math.random() * 150) + 1;
     const m = MONSTER_DEX.byId.get(randLowId) || MONSTER_DEX.list[0];
     const openingStory = STORY_ENGINE.opening(m);
     return {
-      schemaVersion: 21,
+      schemaVersion: 22,
       selectedId: randLowId,
       unlockedIds: [randLowId],
       level: 1,
@@ -1015,11 +1053,14 @@ const AUTO_SAVE = (() => {
       maxMp: 50,
       atkBonus: 0,
       defBonus: 0,
-      stamina: 100,
+      customAttr: "",
+      customBloodline: "",
+      tempBuff: { atk: 0, def: 0, expiresAt: 0 },
+      stamina: STAMINA_MAX,
       exp: 0,
       nextExp: 100,
       evoEnergy: 0,
-      evoThreshold: 100,
+      evoThreshold: 120,
       evoStageReached: 0,
       devourStats: { holy: 0, mut: 0, abyss: 0 },
       skills: [m.innateSkill],
@@ -1043,8 +1084,11 @@ const AUTO_SAVE = (() => {
 
   function applyOfflineStaminaRegen(st) {
     const now = Date.now();
+    if (st.tempBuff && st.tempBuff.expiresAt && now >= Number(st.tempBuff.expiresAt)) {
+      st.tempBuff = { atk: 0, def: 0, expiresAt: 0 };
+    }
     const anchor = Number(st.lastStaminaAt || st.lastTickAt || now);
-    if (st.stamina >= 100) {
+    if (st.stamina >= STAMINA_MAX) {
       st.lastStaminaAt = now;
       return { recovered: 0, state: st };
     }
@@ -1052,9 +1096,9 @@ const AUTO_SAVE = (() => {
     const steps = Math.floor(elapsed / STAMINA_REGEN_MS);
     if (steps > 0) {
       const prev = st.stamina;
-      st.stamina = Math.min(100, st.stamina + steps);
+      st.stamina = Math.min(STAMINA_MAX, st.stamina + steps);
       const actualGain = st.stamina - prev;
-      st.lastStaminaAt = st.stamina >= 100 ? now : anchor + steps * STAMINA_REGEN_MS;
+      st.lastStaminaAt = st.stamina >= STAMINA_MAX ? now : anchor + steps * STAMINA_REGEN_MS;
       return { recovered: actualGain, state: st };
     }
     return { recovered: 0, state: st };
@@ -1082,7 +1126,7 @@ const AUTO_SAVE = (() => {
       : base.skills;
 
     const clean = {
-      schemaVersion: 21,
+      schemaVersion: 22,
       selectedId,
       unlockedIds: Array.from(unlockedSet).sort((a, b) => a - b),
       level: Math.max(1, Math.min(999, Math.floor(Number(raw.level) || 1))),
@@ -1092,7 +1136,10 @@ const AUTO_SAVE = (() => {
       maxMp: Math.max(20, Math.floor(Number(raw.maxMp) || 50)),
       atkBonus: Math.max(0, Math.floor(Number(raw.atkBonus) || 0)),
       defBonus: Math.max(0, Math.floor(Number(raw.defBonus) || 0)),
-      stamina: Math.max(0, Math.min(100, Math.floor(Number(raw.stamina) ?? 100))),
+      customAttr: typeof raw.customAttr === "string" ? raw.customAttr : "",
+      customBloodline: typeof raw.customBloodline === "string" ? raw.customBloodline : "",
+      tempBuff: (raw.tempBuff && Number(raw.tempBuff.expiresAt) > Date.now()) ? { atk: Math.max(0, Math.floor(Number(raw.tempBuff.atk) || 0)), def: Math.max(0, Math.floor(Number(raw.tempBuff.def) || 0)), expiresAt: Number(raw.tempBuff.expiresAt) } : { atk: 0, def: 0, expiresAt: 0 },
+      stamina: Math.max(0, Math.min(STAMINA_MAX, Math.floor(Number(raw.stamina) ?? STAMINA_MAX))),
       exp: Math.max(0, Math.floor(Number(raw.exp) || 0)),
       nextExp: Math.max(100, Math.floor(Number(raw.nextExp) || 100)),
       evoEnergy: Math.max(0, Math.floor(Number(raw.evoEnergy) || 0)),
@@ -1144,7 +1191,7 @@ const AUTO_SAVE = (() => {
     const regenResult = applyOfflineStaminaRegen(loaded);
     if (regenResult.recovered > 0) {
       loaded.logs.unshift({
-        text: `離線／靜置期間體力每 5 分鐘回復 1 點，共回復 +${regenResult.recovered}% 體力（${prevStamina}% → ${loaded.stamina}%）。`,
+        text: `離線／靜置期間體力每 1 分鐘回復 1 點，共回復 +${regenResult.recovered} 體力（${prevStamina} → ${loaded.stamina}/${STAMINA_MAX}）。`,
         cls: "good"
       });
       loaded.logs = loaded.logs.slice(0, 10);
@@ -1200,86 +1247,70 @@ function createRandomEncounter() {
   const type = Math.random() < 0.5 ? "ANCIENT_HERITAGE" : "SPRING_BAPTISM";
 
   if (type === "ANCIENT_HERITAGE") {
-    const stageMult = 1 + (cur.stage || 0) * 0.25;
-    const baseEnergy = Math.round(16 * stageMult);
-    const baseExp = Math.round(50 * stageMult);
-
+    const expGain = Math.round(160 * (1 + (cur.stage || 0) * 0.25));
     return {
       type,
       title: "🏛️ 奇遇：古蹟傳承（出現機率 5%）",
-      desc: `${cur.name}在「${cur.zone}」深處發現一座古老符文石碑，殘留的古蹟傳承正回應著你的${cur.attr}氣息——不同特質的魔物將獲得不同的傳承收穫。`,
-      roleHint: `目前角色共鳴：${cur.attr}（第${cur.stage}階）｜選擇不同參悟方式將依角色特質結算收穫`,
+      desc: `${cur.name}在「${cur.zoneName}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性、血脈或技能。`,
+      roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
       choices: [
         {
           id: "碑文共鳴",
-          label: "📜 參悟上古碑文（依角色屬性／階段獲得進化能量、經驗與傳承技能）",
+          label: "📜 參悟上古碑文",
           resolve: () => {
-            let energyGain = baseEnergy;
-            let expGain = baseExp;
-            let bonusSkill = "古蹟共鳴";
-            let detail = "";
-
-            if (profile.isGodStage) {
-              energyGain += 20;
-              expGain += 40;
-              bonusSkill = "神格古印";
-              detail = "神級體魄喚醒太古神碑核心";
-            } else if (profile.affinity === "HOLY") {
-              energyGain += 8;
-              state.devourStats.holy += energyGain;
-              bonusSkill = "聖紋淨化";
-              detail = "聖光／靈動血脈與古蹟正統符文共鳴";
-            } else if (profile.affinity === "ABYSS") {
-              energyGain += 10;
-              state.devourStats.abyss += energyGain;
-              bonusSkill = "淵魔古咒";
-              detail = "暗影／深淵氣息汲取古蹟禁忌之力";
-            } else if (profile.affinity === "MUT") {
-              energyGain += 9;
-              state.devourStats.mut += energyGain;
-              bonusSkill = "畸變源碼";
-              detail = "異變／混沌本能重組古蹟殘留法則";
-            } else {
-              detail = "均衡參悟古蹟傳承";
-            }
-
-            state.evoEnergy += energyGain;
-            learnSkill(bonusSkill);
+            const notes = [`+${expGain} EXP`];
             gainExp(expGain);
-            setStory(`${cur.name}完成【古蹟傳承】參悟（${detail}），獲得 +${energyGain} 進化能量、+${expGain} 經驗值並領悟【${bonusSkill}】。`, true);
-            pushLog(`奇遇【古蹟傳承・參悟碑文】（${detail}）：+${energyGain} 進化能量、+${expGain} EXP、領悟【${bonusSkill}】！`, "good");
+            if (Math.random() < 0.45) {
+              const eGain = Math.floor(Math.random() * 5) + 2;
+              state.evoEnergy += eGain;
+              state.devourStats.holy += eGain;
+              notes.push(`+${eGain} 進化能量`);
+            }
+            if (Math.random() < 0.65) {
+              const aGain = Math.floor(Math.random() * 4) + 2;
+              state.atkBonus += aGain;
+              notes.push(`攻擊+${aGain}`);
+            }
+            if (Math.random() < 0.4) {
+              state.customAttr = "古蹟 / 聖靈";
+              notes.push("屬性轉化為【古蹟 / 聖靈】");
+            }
+            if (Math.random() < 0.35) {
+              state.customBloodline = "古碑傳承血脈";
+              notes.push("血脈覺醒為【古碑傳承血脈】");
+            }
+            if (Math.random() < 0.5) {
+              const sk = ["古蹟共鳴", "聖紋淨化", "神格古印"][Math.floor(Math.random() * 3)];
+              if (learnSkill(sk)) notes.push(`領悟【${sk}】`);
+            }
+            setStory(`${cur.name}參悟【古蹟傳承】石碑，收穫：${notes.join("、")}。`, true);
+            pushLog(`奇遇【古蹟傳承・參悟碑文】：${notes.join("、")}！`, "good");
           }
         },
         {
           id: "開啟傳承寶匣",
-          label: "🗝️ 撬開古蹟寶匣（依角色吞噬傾向與階段取得屬性寶物與能力強化）",
+          label: "🗝️ 撬開古蹟寶匣",
           resolve: () => {
-            let treasureKey = "holyCrystal";
-            let atkGain = 3 + Math.floor((cur.stage || 0) / 2);
-            let detail = "";
-
-            if (profile.isGodStage) {
-              treasureKey = "godRelic";
-              atkGain += 8;
-              detail = "神級威壓開啟太古神魔寶匣";
-            } else if (profile.affinity === "ABYSS") {
-              treasureKey = "abyssPearl";
-              atkGain += 3;
-              detail = "深淵氣息解封魔珠封印";
-            } else if (profile.affinity === "MUT") {
-              treasureKey = "mutCore";
-              atkGain += 2;
-              detail = "異變本能共鳴星核寶匣";
-            } else {
-              treasureKey = "holyCrystal";
-              detail = "聖靈氣息開啟聖輝寶匣";
-            }
-
-            state.atkBonus += atkGain;
+            const notes = [];
+            const treasureKey = ["holyCrystal", "mutCore", "abyssPearl", "godRelic"][Math.floor(Math.random() * 4)];
             state.bag[treasureKey] = (state.bag[treasureKey] || 0) + 1;
-            const item = ITEM_CATALOG[treasureKey];
-            setStory(`${cur.name}於【古蹟傳承】中獲得【${item.name}】（${detail}），攻擊力永久 +${atkGain}。`, true);
-            pushLog(`奇遇【古蹟傳承・開啟寶匣】（${detail}）：獲得【${item.name}】x1、永久攻擊力 +${atkGain}！`, "good");
+            notes.push(`取得【${ITEM_CATALOG[treasureKey].name}】`);
+            if (Math.random() < 0.4) {
+              const eGain = Math.floor(Math.random() * 4) + 1;
+              state.evoEnergy += eGain;
+              notes.push(`+${eGain} 進化能量`);
+            }
+            if (Math.random() < 0.6) {
+              const dGain = Math.floor(Math.random() * 4) + 2;
+              state.defBonus += dGain;
+              notes.push(`防禦+${dGain}`);
+            }
+            if (Math.random() < 0.3) {
+              state.customBloodline = "古匣秘藏血脈";
+              notes.push("血脈轉化為【古匣秘藏血脈】");
+            }
+            setStory(`${cur.name}開啟【古蹟傳承】寶匣，收穫：${notes.join("、")}。`, true);
+            pushLog(`奇遇【古蹟傳承・開啟寶匣】：${notes.join("、")}！`, "good");
           }
         }
       ]
@@ -1290,87 +1321,65 @@ function createRandomEncounter() {
   return {
     type: "SPRING_BAPTISM",
     title: "💧 奇遇：靈泉洗禮（出現機率 5%）",
-    desc: `${cur.name}在「${cur.zone}」遇見一口散發氤氳靈氣的秘境靈泉，泉水會依照魔物自身的屬性、階段與吞噬傾向呈現截然不同的洗禮效果。`,
-    roleHint: `目前角色共鳴：${cur.attr}（第${cur.stage}階）｜選擇洗禮方式將依角色特質結算收穫`,
+    desc: `${cur.name}在「${cur.zoneName}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性、血脈或技能。`,
+    roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
     choices: [
       {
         id: "沉浸靈泉洗禮",
-        label: "🌊 沉浸靈泉洗禮（全回復血魔、依角色特質提升上限與進化能量）",
+        label: "🌊 沉浸靈泉洗禮",
         resolve: () => {
-          let hpUp = 25;
-          let mpUp = 15;
-          let energyGain = 12;
-          let detail = "";
-
-          if (profile.isGodStage) {
-            hpUp += 35;
-            mpUp += 25;
-            energyGain += 18;
-            detail = "神級身軀吸收九天靈泉本源";
-          } else if (profile.affinity === "HOLY") {
-            hpUp += 15;
-            mpUp += 10;
-            energyGain += 8;
-            state.devourStats.holy += energyGain;
-            detail = "聖光／靈動屬性受靈泉溫養最為圓滿";
-          } else if (profile.affinity === "ABYSS") {
-            mpUp += 18;
-            energyGain += 10;
-            state.devourStats.abyss += energyGain;
-            detail = "暗影／深淵魔氣與寒泉交融淬鍊魔力";
-          } else if (profile.affinity === "MUT") {
-            hpUp += 20;
-            energyGain += 9;
-            state.devourStats.mut += energyGain;
-            detail = "異變／混沌血脈在靈泉中完成基因穩固";
-          } else {
-            detail = "均衡吸收靈泉精華";
-          }
-
-          state.maxHp += hpUp;
-          state.maxMp += mpUp;
+          const notes = ["血魔全滿", "最大血量+25", "最大魔力+15"];
+          state.maxHp += 25;
+          state.maxMp += 15;
           state.hp = state.maxHp;
           state.mp = state.maxMp;
-          state.evoEnergy += energyGain;
-
-          setStory(`${cur.name}接受【靈泉洗禮】（${detail}），血量與魔力全滿，最大血量 +${hpUp}、最大魔力 +${mpUp}、進化能量 +${energyGain}。`, true);
-          pushLog(`奇遇【靈泉洗禮・沉浸】（${detail}）：血魔全滿、最大血量 +${hpUp}、最大魔力 +${mpUp}、進化能量 +${energyGain}！`, "good");
+          if (Math.random() < 0.45) {
+            const eGain = Math.floor(Math.random() * 5) + 2;
+            state.evoEnergy += eGain;
+            notes.push(`+${eGain} 進化能量`);
+          }
+          if (Math.random() < 0.4) {
+            state.customAttr = "靈泉 / 淨化";
+            notes.push("屬性轉化為【靈泉 / 淨化】");
+          }
+          if (Math.random() < 0.35) {
+            state.customBloodline = "靈泉洗禮血脈";
+            notes.push("血脈覺醒為【靈泉洗禮血脈】");
+          }
+          if (Math.random() < 0.45) {
+            const sk = ["靈泉湧動", "淨水護體", "天泉共鳴"][Math.floor(Math.random() * 3)];
+            if (learnSkill(sk)) notes.push(`領悟【${sk}】`);
+          }
+          setStory(`${cur.name}接受【靈泉洗禮】，收穫：${notes.join("、")}。`, true);
+          pushLog(`奇遇【靈泉洗禮・沉浸】：${notes.join("、")}！`, "good");
         }
       },
       {
         id: "汲取靈泉精華",
-        label: "🫙 汲取靈泉精華（依角色特質取得食物／寶物與防禦強化）",
+        label: "🫙 汲取靈泉精華",
         resolve: () => {
-          let defGain = 3 + Math.floor((cur.stage || 0) / 2);
-          let itemKey = "honeyMeat";
-          let detail = "";
-
-          if (profile.isGodStage) {
-            itemKey = "godRelic";
-            defGain += 7;
-            detail = "神級靈壓凝鍊太古神魔殘片";
-          } else if (profile.affinity === "HOLY") {
-            itemKey = "holyCrystal";
-            defGain += 2;
-            detail = "靈泉凝結聖輝靈晶";
-          } else if (profile.affinity === "ABYSS") {
-            itemKey = "abyssPearl";
-            defGain += 2;
-            detail = "深淵暗流孕育深淵魔珠";
-          } else if (profile.affinity === "MUT") {
-            itemKey = "mutCore";
-            defGain += 2;
-            detail = "異變氣息結晶為異變星核";
-          } else {
-            itemKey = "honeyMeat";
-            detail = "凝鍊精良食物蜜汁獸肉排";
+          const notes = [];
+          const pickKey = Math.random() < 0.5 ? "honeyMeat" : "mutCore";
+          state.bag[pickKey] = (state.bag[pickKey] || 0) + 1;
+          notes.push(`取得【${ITEM_CATALOG[pickKey].name}】`);
+          if (Math.random() < 0.4) {
+            const eGain = Math.floor(Math.random() * 4) + 1;
+            state.evoEnergy += eGain;
+            notes.push(`+${eGain} 進化能量`);
           }
-
-          state.defBonus += defGain;
-          state.bag[itemKey] = (state.bag[itemKey] || 0) + 1;
-          const item = ITEM_CATALOG[itemKey];
-          setStory(`${cur.name}於【靈泉洗禮】中汲取精華（${detail}），獲得【${item.name}】並永久防禦力 +${defGain}。`, true);
-          pushLog(`奇遇【靈泉洗禮・汲取】（${detail}）：獲得【${item.name}】x1、永久防禦力 +${defGain}！`, "good");
+          if (Math.random() < 0.65) {
+            const aGain = Math.floor(Math.random() * 3) + 2;
+            const dGain = Math.floor(Math.random() * 3) + 2;
+            state.atkBonus += aGain;
+            state.defBonus += dGain;
+            notes.push(`攻擊+${aGain}、防禦+${dGain}`);
+          }
+          if (Math.random() < 0.3) {
+            state.customAttr = "靈氣 / 潮汐";
+            notes.push("屬性轉化為【靈氣 / 潮汐】");
+          }
+          setStory(`${cur.name}汲取【靈泉洗禮】精華，收穫：${notes.join("、")}。`, true);
+          pushLog(`奇遇【靈泉洗禮・汲取】：${notes.join("、")}！`, "good");
         }
       }
     ]
@@ -1406,11 +1415,31 @@ function getCurrentMonster() {
   return MONSTER_DEX.byId.get(state.selectedId) || MONSTER_DEX.list[0];
 }
 
+function getActiveTempBuff() {
+  if (state.tempBuff && Number(state.tempBuff.expiresAt) > Date.now()) {
+    return {
+      atk: Number(state.tempBuff.atk) || 0,
+      def: Number(state.tempBuff.def) || 0,
+      remainingMs: Number(state.tempBuff.expiresAt) - Date.now()
+    };
+  }
+  return { atk: 0, def: 0, remainingMs: 0 };
+}
+
+function getDisplayAttr(m) {
+  return state.customAttr ? state.customAttr : m.attr;
+}
+
+function getDisplayBloodline(m) {
+  return state.customBloodline ? state.customBloodline : m.bloodline;
+}
+
 function getPlayerStats() {
   const m = getCurrentMonster();
-  const atk = m.atk + state.level * 5 + state.atkBonus;
-  const def = m.def + state.level * 4 + state.defBonus;
-  return { m, atk, def };
+  const buff = getActiveTempBuff();
+  const atk = m.atk + state.level * 5 + state.atkBonus + buff.atk;
+  const def = m.def + state.level * 4 + state.defBonus + buff.def;
+  return { m, atk, def, buff };
 }
 
 function learnSkill(skillName) {
@@ -1557,7 +1586,7 @@ function applyEvolutionChoice(targetId) {
   state.selectedId = targetId;
   state.evoEnergy = Math.max(0, state.evoEnergy - state.evoThreshold);
   state.evoStageReached = Math.max(state.evoStageReached, nextM.stage);
-  state.evoThreshold = Math.round(state.evoThreshold * 1.28) + 25;
+  state.evoThreshold = Math.round(state.evoThreshold * 1.65) + 60;
   state.maxHp += 55;
   state.hp = state.maxHp;
   state.maxMp += 30;
@@ -1571,13 +1600,13 @@ function applyEvolutionChoice(targetId) {
   renderAll();
 }
 
-function consumeStamina(cost = 5) {
+function consumeStamina(cost = STAMINA_COST) {
   if (state.stamina < cost) {
-    pushLog(`體力不足（需要 ${cost}% 體力，目前 ${state.stamina}%；每 5 分鐘自動回復 1 點）。`, "warn");
+    pushLog(`體力不足（需要 ${cost} 體力，目前 ${state.stamina}/${STAMINA_MAX}；每 1 分鐘自動回復 1 點）。`, "warn");
     renderAll();
     return false;
   }
-  const wasFull = state.stamina >= 100;
+  const wasFull = state.stamina >= STAMINA_MAX;
   state.stamina -= cost;
   if (wasFull) {
     state.lastStaminaAt = Date.now();
@@ -1603,7 +1632,7 @@ function doExplore() {
     renderAll();
     return;
   }
-  if (!consumeStamina(5)) return;
+  if (!consumeStamina(STAMINA_COST)) return;
 
   const cur = getCurrentMonster();
   const roll = Math.random();
@@ -1632,21 +1661,21 @@ function spawnEnemyMonster() {
 
   let grade = "普通魔物";
   let scale = 0.85;
-  let evoEnergyReward = 14;
-  let expReward = 45;
+  let evoEnergyReward = 4;
+  let expReward = 160;
   let tendency = "holy";
 
   if (tierRoll > 0.86) {
     grade = "深淵精英魔物";
     scale = 1.25;
-    evoEnergyReward = 30;
-    expReward = 95;
+    evoEnergyReward = 9;
+    expReward = 340;
     tendency = "abyss";
   } else if (tierRoll > 0.65) {
     grade = "異變強襲魔物";
     scale = 1.08;
-    evoEnergyReward = 22;
-    expReward = 70;
+    evoEnergyReward = 6;
+    expReward = 240;
     tendency = "mut";
   } else {
     tendency = ["holy", "mut", "abyss"][Math.floor(Math.random() * 3)];
@@ -1694,7 +1723,7 @@ function doAdventure() {
     renderAll();
     return;
   }
-  if (!consumeStamina(5)) return;
+  if (!consumeStamina(STAMINA_COST)) return;
 
   const cur = getCurrentMonster();
 
@@ -1722,11 +1751,15 @@ function resolveBattleVictory(enemy) {
   state.evoEnergy += enemy.evoEnergyReward;
   state.devourStats[enemy.tendency] = (state.devourStats[enemy.tendency] || 0) + enemy.evoEnergyReward;
 
-  const learnChance = enemy.grade.includes("普通") ? 0.35 : 0.6;
-  let skillMsg = "";
-  if (Math.random() < learnChance && !state.skills.includes(enemy.skill)) {
-    state.skills.push(enemy.skill);
-    skillMsg = `、成功吞噬領悟對方技能【${enemy.skill}】`;
+  const learnChance = enemy.grade.includes("普通") ? 0.25 : 0.45;
+  let skillMsg = "（未領悟新技能）";
+  if (Math.random() < learnChance) {
+    if (!state.skills.includes(enemy.skill)) {
+      state.skills.push(enemy.skill);
+      skillMsg = `、機率領悟技能【${enemy.skill}】`;
+    } else {
+      skillMsg = "（已掌握同類技能）";
+    }
   }
 
   const lootKeys = enemy.grade.includes("深淵")
@@ -1738,8 +1771,8 @@ function resolveBattleVictory(enemy) {
   state.bag[lootKey] = (state.bag[lootKey] || 0) + 1;
   const lootItem = ITEM_CATALOG[lootKey];
 
-  setStory(`${cur.name}擊倒【${enemy.name}】後張口吞噬殘餘能量，獲得 +${enemy.evoEnergyReward} 進化能量，並拾取了戰利品【${lootItem.name}】。`, true);
-  pushLog(`戰鬥勝出！吞噬【${enemy.name}】獲得 +${enemy.evoEnergyReward} 進化能量${skillMsg}，並獲得戰利品【${lootItem.name}】！`, "good");
+  setStory(`${cur.name}擊倒【${enemy.name}】，獲得 +${enemy.expReward} 經驗值與 +${enemy.evoEnergyReward} 進化能量${skillMsg}，拾取【${lootItem.name}】。`, true);
+  pushLog(`戰鬥勝出！獲得經驗值 +${enemy.expReward}、進化能量 +${enemy.evoEnergyReward}${skillMsg}，並獲得【${lootItem.name}】！`, "good");
   gainExp(enemy.expReward);
   checkEvolutionTrigger();
   AUTO_SAVE.write(state, true);
@@ -1821,10 +1854,10 @@ function battleAction(type) {
 }
 
 const TRAIN_DIRECTIONS = [
-  { id: "魔力上限", label: "🔷 魔力培訓（最大魔力 +10 並回滿魔力，+55 EXP）" },
-  { id: "血量上限", label: "❤️ 體魄培訓（最大血量 +18 並回滿血量，+55 EXP）" },
-  { id: "攻擊力", label: "⚔️ 鋒芒培訓（永久攻擊力 +3，+55 EXP）" },
-  { id: "防禦力", label: "🛡️ 鐵壁培訓（永久防禦力 +3，+55 EXP）" }
+  { id: "魔力上限", label: "🔷 魔力培訓" },
+  { id: "血量上限", label: "❤️ 體魄培訓" },
+  { id: "攻擊力", label: "⚔️ 鋒芒培訓" },
+  { id: "防禦力", label: "🛡️ 鐵壁培訓" }
 ];
 
 let trainSelectOpen = false;
@@ -1835,8 +1868,8 @@ function doTrain() {
     renderAll();
     return;
   }
-  if (state.stamina < 5) {
-    pushLog(`體力不足（需要 5% 體力，目前 ${state.stamina}%；每 5 分鐘自動回復 1 點）。`, "warn");
+  if (state.stamina < STAMINA_COST) {
+    pushLog(`體力不足（需要 ${STAMINA_COST} 體力，目前 ${state.stamina}/${STAMINA_MAX}；每 1 分鐘自動回復 1 點）。`, "warn");
     renderAll();
     return;
   }
@@ -1854,22 +1887,23 @@ function executeTrainDirection(picked) {
     renderAll();
     return;
   }
-  if (!consumeStamina(5)) {
+  if (!consumeStamina(STAMINA_COST)) {
     trainSelectOpen = false;
     renderAll();
     return;
   }
 
   const cur = getCurrentMonster();
-  if (picked === "魔力上限") { state.maxMp += 10; state.mp = state.maxMp; }
-  if (picked === "血量上限") { state.maxHp += 18; state.hp = state.maxHp; }
-  if (picked === "攻擊力") { state.atkBonus += 3; }
-  if (picked === "防禦力") { state.defBonus += 3; }
+  const trainExp = 180 + state.level * 12;
+  if (picked === "魔力上限") { state.maxMp += 12; state.mp = state.maxMp; }
+  if (picked === "血量上限") { state.maxHp += 22; state.hp = state.maxHp; }
+  if (picked === "攻擊力") { state.atkBonus += 4; }
+  if (picked === "防禦力") { state.defBonus += 4; }
 
   trainSelectOpen = false;
   setStory(STORY_ENGINE.train(cur, picked), true);
-  pushLog(`訓練：選擇培訓【${picked}】（獲得 +55 EXP，訓練不產生進化能量）。`);
-  gainExp(55);
+  pushLog(`訓練：培訓【${picked}】，獲得經驗值 +${trainExp}（無進化能量）。`);
+  gainExp(trainExp);
   AUTO_SAVE.write(state);
   renderAll();
 }
@@ -1881,32 +1915,57 @@ function consumeBagItem(key) {
 
   const cur = getCurrentMonster();
   state.bag[key] = count - 1;
-  state.hp = Math.min(state.maxHp, state.hp + item.hpHeal);
-  state.mp = Math.min(state.maxMp, state.mp + item.mpHeal);
-  state.evoEnergy += item.evoGain;
+  state.hp = Math.min(state.maxHp, state.hp + (item.hpHeal || 0));
+  state.mp = Math.min(state.maxMp, state.mp + (item.mpHeal || 0));
 
-  if (item.attrTag === "聖光" || item.attrTag === "自然") {
-    state.devourStats.holy += item.evoGain;
-  } else if (item.attrTag === "異變" || item.attrTag === "力量") {
-    state.devourStats.mut += item.evoGain;
-  } else if (item.attrTag === "深淵") {
-    state.devourStats.abyss += item.evoGain;
-  } else {
-    state.devourStats.holy += Math.floor(item.evoGain / 2);
-    state.devourStats.abyss += Math.floor(item.evoGain / 2);
+  if (item.type === "FOOD") {
+    const prevSt = state.stamina;
+    state.stamina = Math.min(STAMINA_MAX, state.stamina + (item.staminaHeal || 0));
+    state.tempBuff = {
+      atk: item.tempAtk || 0,
+      def: item.tempDef || 0,
+      expiresAt: Date.now() + BUFF_DURATION_MS
+    };
+    const gainSt = state.stamina - prevSt;
+    setStory(STORY_ENGINE.eat(cur, item), true);
+    pushLog(`食用【${item.name}】：回復體力 +${gainSt}（${state.stamina}/${STAMINA_MAX}），30分鐘內暫時攻擊+${item.tempAtk}、防禦+${item.tempDef}（無進化能量）。`, "good");
+    AUTO_SAVE.write(state);
+    renderAll();
+    return;
   }
 
-  let skillExtra = "";
-  if (item.skillPool && Math.random() < 0.55) {
+  const gains = [];
+  if (Math.random() < (item.evoChance || 0)) {
+    const eGain = Math.floor(Math.random() * ((item.evoGainMax || 4) - (item.evoGainMin || 1) + 1)) + (item.evoGainMin || 1);
+    state.evoEnergy += eGain;
+    if (item.attrTag === "聖光") state.devourStats.holy += eGain;
+    else if (item.attrTag === "異變") state.devourStats.mut += eGain;
+    else if (item.attrTag === "深淵") state.devourStats.abyss += eGain;
+    gains.push(`進化能量+${eGain}`);
+  }
+  if (Math.random() < (item.statChance || 0)) {
+    state.atkBonus += (item.atkGain || 0);
+    state.defBonus += (item.defGain || 0);
+    gains.push(`能力(攻+${item.atkGain}/防+${item.defGain})`);
+  }
+  if (item.attrOverride && Math.random() < 0.35) {
+    state.customAttr = item.attrOverride;
+    gains.push(`屬性【${item.attrOverride}】`);
+  }
+  if (item.bloodlineOverride && Math.random() < 0.35) {
+    state.customBloodline = item.bloodlineOverride;
+    gains.push(`血脈【${item.bloodlineOverride}】`);
+  }
+  if (item.skillPool && Math.random() < (item.skillChance || 0)) {
     const candidate = item.skillPool[Math.floor(Math.random() * item.skillPool.length)];
-    if (!state.skills.includes(candidate)) {
-      state.skills.push(candidate);
-      skillExtra = `，並從中領悟技能【${candidate}】`;
+    if (learnSkill(candidate)) {
+      gains.push(`技能【${candidate}】`);
     }
   }
 
+  const gainText = gains.length ? gains.join("、") : "僅恢復些許氣息";
   setStory(STORY_ENGINE.eat(cur, item), true);
-  pushLog(`吞食【${item.name}】：獲得 +${item.evoGain} 進化能量${skillExtra}！`, "good");
+  pushLog(`吞食【${item.name}】：${gainText}！`, "good");
   checkEvolutionTrigger();
   AUTO_SAVE.write(state);
   renderAll();
@@ -1940,10 +1999,10 @@ function renderAll() {
   const offStars = "☆".repeat(Math.max(0, 8 - m.stars));
 
   document.getElementById("infoSpecies").textContent = `${m.name} (Lv.${state.level})`;
-  document.getElementById("infoStage").textContent = `${m.categoryLabel}（最高已達第 ${state.evoStageReached} 階／共10進化階段）`;
+  document.getElementById("infoStage").textContent = m.stageName;
   document.getElementById("infoRarity").innerHTML = `<span class="star-on">${onStars}</span><span class="star-off">${offStars}</span> (${m.rarityText})`;
-  document.getElementById("infoAttr").textContent = m.attr;
-  document.getElementById("infoBloodline").textContent = m.bloodline;
+  document.getElementById("infoAttr").textContent = getDisplayAttr(m);
+  document.getElementById("infoBloodline").textContent = getDisplayBloodline(m);
   const nextEvoStage = getTargetEvolutionStage();
   const reqEvoLv = EVOLUTION_REQUIRED_LEVELS[nextEvoStage] || 5;
   const lvMet = state.level >= reqEvoLv;
@@ -1964,13 +2023,13 @@ function renderAll() {
   document.getElementById("txtMp").textContent = `${state.mp} / ${state.maxMp}`;
   document.getElementById("barMp").style.width = `${Math.min(100, Math.round((state.mp / state.maxMp) * 100))}%`;
 
-  document.getElementById("txtStamina").textContent = `${state.stamina}% (${state.stamina}/100)`;
-  document.getElementById("barStamina").style.width = `${state.stamina}%`;
+  document.getElementById("txtStamina").textContent = `${state.stamina} / ${STAMINA_MAX}`;
+  document.getElementById("barStamina").style.width = `${Math.min(100, Math.round((state.stamina / STAMINA_MAX) * 100))}%`;
 
   document.getElementById("txtExp").textContent = `${state.exp} / ${state.nextExp}`;
   document.getElementById("barExp").style.width = `${Math.min(100, Math.round((state.exp / state.nextExp) * 100))}%`;
 
-  document.getElementById("continueTitle").textContent = `冒險中：${m.name}（Lv.${state.level}・第${m.stage}階）`;
+  document.getElementById("continueTitle").textContent = `冒險中：${m.name}（Lv.${state.level}・${m.stageName}）`;
   document.getElementById("continueDesc").textContent = state.currentStory || m.bg;
 
   const totalItems = Object.values(state.bag).reduce((a, b) => a + b, 0);
@@ -2053,9 +2112,9 @@ function renderAll() {
   abBox.style.display = abilityOpen ? "block" : "none";
   if (abilityOpen) {
     document.getElementById("abilityContent").innerHTML = `
-      <div>當前種族：${m.name}（${m.categoryLabel}）</div>
-      <div>當前等級：Lv.${state.level}（最高進化階段：第 ${state.evoStageReached} / 10 階｜下一階第 ${nextEvoStage} 階需 Lv.${reqEvoLv} 以上）</div>
-      <div>攻擊力：${atk} ｜ 防禦力：${def}</div>
+      <div>當前種族：${m.name}（${m.stageName}）</div>
+      <div>當前等級：Lv.${state.level}（下一階需 Lv.${reqEvoLv} 以上）</div>
+      <div>攻擊力：${atk} ｜ 防禦力：${def}${getActiveTempBuff().remainingMs > 0 ? `（含30分鐘食物增益 +${getActiveTempBuff().atk}攻/+${getActiveTempBuff().def}防，剩餘 ${Math.ceil(getActiveTempBuff().remainingMs / 60000)} 分鐘）` : ""}</div>
       <div>吞噬傾向：聖光 ${state.devourStats.holy} ／ 異變 ${state.devourStats.mut} ／ 深淵 ${state.devourStats.abyss}</div>
       <div style="margin-top:4px;color:var(--warn);">已習得技能（${state.skills.length}）：${state.skills.join("、")}</div>
     `;
@@ -2183,7 +2242,7 @@ function checkStaminaTimer() {
   }
 }
 
-setInterval(checkStaminaTimer, 15000);
+setInterval(checkStaminaTimer, 10000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) checkStaminaTimer();
 });
