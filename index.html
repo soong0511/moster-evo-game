@@ -1,1 +1,2315 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>魔物轉生錄：全按鍵純文字 RPG（v22）</title>
+<style>
+  :root {
+    --bg: #0f131b;
+    --card: #171d29;
+    --card-2: #1f2737;
+    --border: #2b3549;
+    --text: #e6edf7;
+    --muted: #93a3bd;
+    --hp: #e63946;
+    --mp: #3a86ff;
+    --stamina: #2ec4b6;
+    --exp: #f77f00;
+    --adv-bg: #d85a2a;
+    --exp-bg: #6949d7;
+    --del-bg: #3b1c26;
+    --del-border: #7a2e43;
+    --warn: #ffd166;
+    --ok: #06d6a0;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    line-height: 1.5;
+    padding: 12px 10px 36px 10px;
+  }
+
+  .wrap {
+    max-width: 540px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .title-row {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .top-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .btn-top {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 13px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-top:hover {
+    border-color: #5c7094;
+  }
+
+  .btn-del {
+    background: var(--del-bg);
+    border-color: var(--del-border);
+    color: #ff9eb5;
+  }
+
+  .meta-line {
+    font-size: 0.92rem;
+    margin-bottom: 5px;
+  }
+
+  .meta-label {
+    color: var(--muted);
+  }
+
+  .lore-box {
+    margin-top: 8px;
+    padding: 9px 11px;
+    border-radius: 9px;
+    background: #121722;
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    color: #c8d4e8;
+  }
+
+  .lore-line {
+    margin-bottom: 4px;
+  }
+
+  .lore-line:last-child {
+    margin-bottom: 0;
+  }
+
+  .story-box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #131926;
+    border-left: 3px solid #7cc4ff;
+    font-size: 0.86rem;
+    color: #dbe7fa;
+  }
+
+  .story-label {
+    font-size: 0.76rem;
+    color: #7cc4ff;
+    font-weight: 700;
+    margin-bottom: 3px;
+  }
+
+  .star-on {
+    color: var(--warn);
+  }
+
+  .star-off {
+    color: #49566e;
+  }
+
+  .bar-group {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .bar-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    margin-bottom: 3px;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 8px;
+    background: #0b0e14;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+
+  .fill-hp { background: var(--hp); }
+  .fill-mp { background: var(--mp); }
+  .fill-stamina { background: var(--stamina); }
+  .fill-exp { background: var(--exp); }
+
+  .continue-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: #7cc4ff;
+    margin-bottom: 6px;
+  }
+
+  .continue-desc {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .cmd-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .cmd-btn {
+    width: 100%;
+    text-align: left;
+    border-radius: 11px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .cmd-btn:hover {
+    filter: brightness(1.07);
+  }
+
+  .cmd-adv {
+    background: var(--adv-bg);
+    border-color: #e87245;
+  }
+
+  .cmd-exp {
+    background: var(--exp-bg);
+    border-color: #8769f0;
+  }
+
+  .cmd-name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .cmd-sub {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.84);
+  }
+
+  .cmd-btn:not(.cmd-adv):not(.cmd-exp) .cmd-sub {
+    color: var(--muted);
+  }
+
+  .battle-box {
+    margin-top: 10px;
+    background: #131824;
+    border: 1px solid #e87245;
+    border-radius: 10px;
+    padding: 11px;
+    display: none;
+  }
+
+  .battle-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #ff9f7a;
+    margin-bottom: 6px;
+  }
+
+  .enemy-card {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    margin-bottom: 8px;
+  }
+
+  .battle-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .b-btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .b-btn:hover {
+    border-color: var(--warn);
+  }
+
+  .b-btn.atk {
+    background: #8f2d2d;
+    border-color: #c94a4a;
+  }
+
+  .b-btn.skill {
+    background: #2b4c7e;
+    border-color: #4b7ec9;
+  }
+
+  .encounter-box {
+    margin-top: 10px;
+    background: #111b2b;
+    border: 1px solid #56b4ff;
+    border-radius: 10px;
+    padding: 11px;
+    display: none;
+  }
+
+  .encounter-title {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #7cc4ff;
+    margin-bottom: 5px;
+  }
+
+  .encounter-desc {
+    font-size: 0.84rem;
+    color: #dcebff;
+    margin-bottom: 8px;
+  }
+
+  .encounter-role-hint {
+    font-size: 0.78rem;
+    color: var(--warn);
+    margin-bottom: 8px;
+  }
+
+  .choice-box {
+    margin-top: 10px;
+    background: #121722;
+    border: 1px solid var(--warn);
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+  }
+
+  .choice-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--warn);
+    margin-bottom: 7px;
+  }
+
+  .choice-item-btn {
+    width: 100%;
+    text-align: left;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    margin-bottom: 6px;
+  }
+
+  .choice-item-btn:last-child {
+    margin-bottom: 0;
+  }
+
+  .choice-item-btn:hover {
+    border-color: var(--ok);
+  }
+
+  .panel-box {
+    margin-top: 10px;
+    background: #121722;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+    font-size: 0.84rem;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .mini-btn {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 0.76rem;
+    cursor: pointer;
+  }
+
+  .bag-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .bag-item:last-child {
+    border-bottom: none;
+  }
+
+  .log-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .log-pill {
+    background: var(--card-2);
+    border-left: 3px solid var(--stamina);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    color: var(--text);
+  }
+
+  .log-pill.warn {
+    border-left-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .log-pill.good {
+    border-left-color: var(--ok);
+    color: #9bf6e3;
+  }
+
+  .log-pill.story {
+    border-left-color: #7cc4ff;
+    color: #dcebff;
+  }
+
+  .stage-stats-box {
+    background: #121722;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+  }
+
+  .stage-stats-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--warn);
+    margin-bottom: 6px;
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    font-size: 0.76rem;
+    color: #c8d4e8;
+  }
+
+  .stage-grid strong {
+    color: var(--ok);
+  }
+
+  .dex-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  input, select {
+    background: var(--card-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 0.82rem;
+  }
+
+  input {
+    flex: 1;
+    min-width: 130px;
+  }
+
+  .dex-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .dex-row {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    font-size: 0.83rem;
+  }
+
+  .dex-row.selected {
+    border-color: var(--warn);
+  }
+
+  .pager {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- 頂部功能列（圖鑑鍵移至上方並與查看個人資訊鍵隔離放置） -->
+  <div class="card">
+    <div class="title-row">📜 魔物轉生錄：全按鍵純文字 RPG</div>
+    <div class="top-btns" style="justify-content:space-between;align-items:center;">
+      <button class="btn-top" id="btnToggleDex">📖 圖鑑</button>
+      <div class="top-btns">
+        <button class="btn-top" id="btnAbility">📊 查看個人資訊</button>
+        <button class="btn-top btn-del" id="btnDeleteChar">🗑️ 刪除角色</button>
+      </div>
+    </div>
+
+    <div id="dexPanel" style="display:none; margin-top:10px; background:#121722; border:1px solid var(--border); border-radius:10px; padding:10px;">
+      <div class="panel-head">
+        <span>📚 種族進化圖鑑</span>
+        <button class="mini-btn" id="btnCloseDexPanel">收起</button>
+      </div>
+      <div class="dex-controls">
+        <input type="text" id="dexSearch" placeholder="搜尋已接觸魔獸名稱或編號..." />
+        <select id="dexStage">
+          <option value="ALL">全部階段（第0階～第10階）</option>
+          <option value="0">第0階：初生幼獸期</option>
+          <option value="1">第1階：覺醒異化期</option>
+          <option value="2">第2階：獵食蛻變期</option>
+          <option value="3">第3階：狂潮升華期</option>
+          <option value="4">第4階：裂界躍遷期</option>
+          <option value="5">第5階：霸主凝魄期</option>
+          <option value="6">第6階：天災聖域期</option>
+          <option value="7">第7階：星曜破限期</option>
+          <option value="8">第8階：太虛歸元期</option>
+          <option value="9">第9階：皇極終焉期</option>
+          <option value="10">第10階：萬象神格期</option>
+        </select>
+      </div>
+
+      <div class="panel-box" id="dexDetailBox">
+        <div class="panel-head">
+          <span>魔獸圖鑑資料（僅供查閱，不可切換或變成該魔獸）</span>
+          <button class="mini-btn" id="btnCloseDexDetail">關閉</button>
+        </div>
+        <div id="dexDetailContent"></div>
+      </div>
+
+      <div class="dex-list" id="dexList"></div>
+      <div class="pager">
+        <button class="mini-btn" id="prevDexPage">上一頁</button>
+        <span id="dexPageLabel">第 1 頁</span>
+        <button class="mini-btn" id="nextDexPage">下一頁</button>
+      </div>
+    </div>
+
+    <div class="panel-box" id="abilityBox">
+      <div class="panel-head">
+        <span>個人資訊與習得技能明細</span>
+        <button class="mini-btn" id="btnCloseAbility">關閉</button>
+      </div>
+      <div id="abilityContent"></div>
+    </div>
+  </div>
+
+  <!-- 角色資訊卡 -->
+  <div class="card">
+    <div class="meta-line"><span class="meta-label">種族：</span><strong id="infoSpecies"></strong></div>
+    <div class="meta-line"><span class="meta-label">進化階段：</span><span id="infoStage"></span></div>
+    <div class="meta-line"><span class="meta-label">稀有度：</span><span id="infoRarity"></span></div>
+    <div class="meta-line"><span class="meta-label">屬性：</span><span id="infoAttr"></span></div>
+    <div class="meta-line" style="margin-top:8px;"><span class="meta-label">血脈：</span><span id="infoBloodline"></span></div>
+    <div class="meta-line"><span class="meta-label">進化能量：</span><strong id="infoEvoEnergy" style="color:var(--warn);">0 / 100</strong></div>
+    <div class="meta-line"><span class="meta-label">進化等級門檻：</span><strong id="infoEvoReqLv" style="color:var(--ok);">需達 Lv.12 以上</strong></div>
+    <div class="meta-line"><span class="meta-label">所在區域：</span><span id="infoZone"></span></div>
+
+    <div class="lore-box">
+      <div class="lore-line"><span class="meta-label">魔物介紹：</span><span id="infoIntro"></span></div>
+      <div class="lore-line"><span class="meta-label">背景設定：</span><span id="infoBg"></span></div>
+    </div>
+
+    <div class="story-box">
+      <div class="story-label">✨ 即時轉生故事劇場</div>
+      <div id="storySceneText"></div>
+    </div>
+
+    <div class="bar-group">
+      <div>
+        <div class="bar-head"><span>❤️ 血量</span><span id="txtHp">100 / 100</span></div>
+        <div class="bar-track"><div class="bar-fill fill-hp" id="barHp" style="width:100%;"></div></div>
+      </div>
+      <div>
+        <div class="bar-head"><span>🔷 魔力</span><span id="txtMp">50 / 50</span></div>
+        <div class="bar-track"><div class="bar-fill fill-mp" id="barMp" style="width:100%;"></div></div>
+      </div>
+      <div>
+        <div class="bar-head"><span>⚡ 體力 (每1分鐘+1)</span><span id="txtStamina">300 / 300</span></div>
+        <div class="bar-track"><div class="bar-fill fill-stamina" id="barStamina" style="width:100%;"></div></div>
+      </div>
+      <div>
+        <div class="bar-head"><span>✨ 經驗值 (上限 Lv.999)</span><span id="txtExp">0 / 100</span></div>
+        <div class="bar-track"><div class="bar-fill fill-exp" id="barExp" style="width:0%;"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 繼續冒險提示卡 -->
+  <div class="card">
+    <div class="continue-title" id="continueTitle"></div>
+    <p class="continue-desc" id="continueDesc"></p>
+  </div>
+
+  <!-- 基本出動指令 -->
+  <div class="card">
+    <div class="title-row">🎮 基本出動指令 (每次消耗 15 體力)</div>
+    <div class="cmd-list" id="cmdListBox">
+      <button class="cmd-btn cmd-adv" id="cmdAdventure">
+        <div class="cmd-name">🧭 冒險</div>
+      </button>
+      <button class="cmd-btn cmd-exp" id="cmdExplore">
+        <div class="cmd-name">🔍 探索</div>
+      </button>
+      <button class="cmd-btn" id="cmdTrain">
+        <div class="cmd-name">💪 訓練</div>
+      </button>
+      <button class="cmd-btn" id="cmdBag">
+        <div class="cmd-name">🍖 進食 / 背包</div>
+      </button>
+    </div>
+
+    <!-- 奇遇事件選擇面板（5% 機率於冒險時觸發：古蹟傳承／靈泉洗禮） -->
+    <div class="encounter-box" id="encounterBox">
+      <div class="encounter-title" id="encounterTitle">✨ 冒險奇遇</div>
+      <div class="encounter-desc" id="encounterDesc"></div>
+      <div class="encounter-role-hint" id="encounterRoleHint"></div>
+      <div id="encounterChoices"></div>
+    </div>
+
+    <!-- 回合制戰鬥面板 -->
+    <div class="battle-box" id="battleBox">
+      <div class="battle-title">⚔️ 遭遇敵對魔物・回合制戰鬥</div>
+      <div class="enemy-card" id="enemyInfoCard"></div>
+      <div class="battle-actions">
+        <button class="b-btn atk" id="btnBattleAttack">🗡️ 普通攻擊</button>
+        <button class="b-btn skill" id="btnBattleSkill">✨ 施放技能 (消耗15MP)</button>
+        <button class="b-btn" id="btnBattleDefend">🛡️ 蓄力防禦 (回10MP)</button>
+        <button class="b-btn" id="btnBattleEscape">💨 嘗試撤退</button>
+      </div>
+    </div>
+
+    <!-- 訓練方向選擇面板 -->
+    <div class="choice-box" id="trainChoiceBox" style="border-color:var(--ok);">
+      <div class="choice-title" style="color:var(--ok);">💪 請選擇本次訓練培訓方向（消耗 5% 體力，獲得 +55 EXP，不會觸發進化）：</div>
+      <div id="trainChoiceList"></div>
+    </div>
+
+    <!-- 三種進化方向選擇 -->
+    <div class="choice-box" id="choiceBox">
+      <div class="choice-title" id="choiceTitle">⚡ 進化能量已滿！依吞噬屬性提供三種進化方向：</div>
+      <div id="choiceList"></div>
+    </div>
+
+    <!-- 進食 / 背包面板 -->
+    <div class="panel-box" id="bagBox">
+      <div class="panel-head">
+        <span>背包道具（食物／屬性寶物／戰利品）</span>
+        <button class="mini-btn" id="btnCloseBag">收起</button>
+      </div>
+      <div id="bagContent"></div>
+    </div>
+  </div>
+
+  <!-- 冒險紀錄 -->
+  <div class="card">
+    <div class="title-row">📖 冒險與故事紀錄 (自動存檔)</div>
+    <div class="log-stack" id="logStack"></div>
+  </div>
+
+
+</div>
+
+<script>
+/**
+ * 1. 種族進化資料庫
+ */
+const MONSTER_DEX = (() => {
+  const roots = [
+    "霜寒小狼", "雷霆幼獅", "蝕影幼貓", "岩甲小龜", "疾風雛鷹", "幽冥小狐", "聖光小鹿", "毒沼小蛙",
+    "鋼鐵小蟹", "星辰幼梟", "熔岩小蜥", "暴雪幼熊", "狂沙小蠍", "深海幼鯨", "幻夢小蝶", "血月幼蝙",
+    "古木小靈", "雷鳴幼駒", "黑曜幼豹", "冰晶小蛇", "烈陽雛鳥", "冥河小魚", "晶石小傀", "迷霧小妖",
+    "赤炎幼虎", "蒼穹雛隼", "腐蝕小蛭", "黃金小蟒", "暗夜小鴉", "銀霜小狐", "震地幼象", "虛空小螳",
+    "潮汐小鰻", "赤練小蛇", "永夜小狼", "流光小鶴", "鐵棘小豬", "灰燼雛鳳", "星輝幼獅", "魘魔小蛛",
+    "碧翠幼龍", "寒淵小蛟", "破曉雛鷹", "魔焰小犬", "鏡像小蛙", "靈脈小鹿", "狂暴小牛", "隕星小龜",
+    "千刃小螳", "幽魂小蝠", "赤晶小蠍", "霜刃幼豹", "雷獄幼龍", "暗蝕小鴉", "聖耀雛凰", "裂地小蟲",
+    "深淵小鰩", "迷蹤小兔", "怒濤幼鯨", "紫電小狼", "焚天幼貓", "玄冰小龜", "疾影小鼠", "血煞幼虎",
+    "青嵐雛隼", "魔眼小蜥", "星塵小狐", "鐵甲幼犀", "幻音雛鳥", "蝕骨小蛇", "耀陽幼龍", "冥火小狼",
+    "碧落小鶴", "雷光幼豹", "冰魄幼熊", "暗影小蛛", "烈焰幼獅", "霜語小鹿", "毒刺小蠍", "破空雛雕",
+    "玄冥小蛟", "赤霄幼龍", "蒼雷幼虎", "幽夢幼貓", "古岩小巨", "星河幼鯨", "血獄小犬", "狂風小狼",
+    "晶耀小蝶", "腐霧小蛙", "鋼爪幼熊", "寂滅小鴉", "流炎幼馬", "寒霜小蟒", "雷霆幼象", "暗淵小魔",
+    "光明幼獅", "毒牙小蝠", "岩心小龜", "疾電雛隼", "靈焰小狐", "深海幼龍", "霜月小狼", "赤日雛鳥",
+    "黑煞幼豹", "幻彩幼龍", "鐵背幼熊", "冥光小蛇", "狂雷雛鷹", "冰嵐小鹿", "蝕心小蛛", "炎魔幼犀",
+    "星骸幼龍", "幽冥幼豹", "碧海幼鯨", "雷怒幼熊", "霜華小狐", "暗血小蝠", "天穹幼龍", "裂魂小狼",
+    "晶甲小蟹", "焚世雛鳥", "寒夜幼貓", "雷震幼獅", "毒霧小蛇", "古藤小靈", "赤月小狼", "深淵幼龍",
+    "蒼穹幼鯨", "狂沙幼龍", "冰魄幼虎", "魔影小狐", "耀金幼龍", "幽暗小蝠", "烈風幼豹", "霜晶幼龍",
+    "雷神小犬", "血魔幼龍", "星辰幼龍", "混沌小獸", "太古幼龍", "靈曜小麒", "玄武小靈", "白虎幼戰",
+    "朱雀雛炎", "青龍幼天", "饕餮小獸", "窮奇幼煞", "檮杌幼凶", "畢方雛神", "九尾小狐", "燭陰幼龍",
+    "應龍幼祖", "鯤鵬幼巨", "獬豸小靈", "夔牛幼雷", "白澤小瑞"
+  ].slice(0, 150);
+
+  const baseAttrs = ["寒冰", "雷電", "暗影", "大地", "疾風", "幽冥", "聖光", "烈焰"];
+  const zones = ["晨露荒原", "風語丘陵", "泥沼邊境", "碎石古道", "迷霧林緣"];
+  const baseSkills = ["爪擊", "啃咬", "元素吐息", "尾鞭", "突襲"];
+
+  const STAGE_NAMES = {
+    0: "初生幼獸期",
+    1: "覺醒異化期",
+    2: "獵食蛻變期",
+    3: "狂潮升華期",
+    4: "裂界躍遷期",
+    5: "霸主凝魄期",
+    6: "天災聖域期",
+    7: "星曜破限期",
+    8: "太虛歸元期",
+    9: "皇極終焉期",
+    10: "萬象神格期"
+  };
+
+  // 第0階為150種初級魔物；第1~9階大幅擴充且每階種類嚴格多於前一階；第10階維持525種
+  const STAGE_TARGET_COUNTS = {
+    0: 150,
+    1: 240,
+    2: 330,
+    3: 420,
+    4: 510,
+    5: 600,
+    6: 690,
+    7: 780,
+    8: 870,
+    9: 960,
+    10: 525
+  };
+
+  const pathProfiles = [
+    { path: "EVO", tag: "聖靈", prefix: "聖靈", suffix: "獸", attr: "聖光 / 疾風", skill: "聖光突襲", zone: "星輝林地", atkBase: 26, defBase: 19 },
+    { path: "MUT", tag: "畸變", prefix: "畸變", suffix: "獸", attr: "混沌 / 晶化", skill: "晶刺衝擊", zone: "畸變荒野", atkBase: 29, defBase: 18 },
+    { path: "DEMON", tag: "魔化", prefix: "暗蝕", suffix: "魔獸", attr: "暗影 / 血焰", skill: "暗影撕裂", zone: "魔氣邊界", atkBase: 31, defBase: 20 },
+    { path: "FANG", tag: "狩獵", prefix: "獵牙", suffix: "掠獸", attr: "疾風 / 血煞", skill: "獵牙突擊", zone: "獵影荒原", atkBase: 30, defBase: 19 },
+    { path: "AEGIS", tag: "鎮守", prefix: "玄甲", suffix: "鎮獸", attr: "大地 / 聖光", skill: "玄甲震擊", zone: "古壁山脈", atkBase: 27, defBase: 24 },
+    { path: "FINAL_GOD", tag: "神級【神】", prefix: "創世聖輝・", suffix: "之神", attr: "創世 / 聖光", skill: "神罰・萬象創生", zone: "萬神之巔", atkBase: 330, defBase: 255 },
+    { path: "FINAL_GOD_BEAST", tag: "神級【神獸】", prefix: "太古瑞曜・", suffix: "神獸", attr: "天命 / 五行聖靈", skill: "神獸咆哮・星河崩落", zone: "九霄聖境", atkBase: 340, defBase: 265 },
+    { path: "FINAL_DEMON_GOD", tag: "神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attr: "滅世 / 深淵魔源", skill: "魔神降臨・終焉黑洞", zone: "魔神王座", atkBase: 350, defBase: 260 },
+    { path: "FINAL_DEMON_BEAST", tag: "神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attr: "混沌 / 吞噬虛空", skill: "混沌吞天・萬物歸墟", zone: "混沌歸墟", atkBase: 360, defBase: 270 }
+  ];
+
+  const uniqueTitleWords = [
+    "晨曦", "暮色", "星痕", "霜華", "雷鳴", "裂空", "幽篁", "赤霄", "碧落", "玄冥",
+    "炎獄", "風暴", "岩裂", "潮汐", "幻影", "血脈", "晶輝", "暗淵", "聖耀", "狂瀾",
+    "天穹", "地脈", "靈泉", "古森", "荒原", "斷界", "神啟", "魔源", "破曉", "夜幕",
+    "蒼穹", "星河", "寒淵", "烈陽", "紫電", "青嵐", "冥火", "蝕骨", "混沌", "太古",
+    "極光", "嵐風", "震岳", "深海", "孤星", "殘月", "耀金", "黑曜", "流銀", "碧翠"
+  ];
+
+  const usedNames = new Set();
+  const list = [];
+  let id = 1;
+
+  // 第 0 階：初級魔物（固定 150 種）
+  for (let i = 0; i < roots.length; i++) {
+    const attr = baseAttrs[i % baseAttrs.length];
+    const zone = zones[i % zones.length];
+    const stars = (i % 2 === 0) ? 1 : 2;
+    usedNames.add(roots[i]);
+    list.push({
+      id: id++,
+      rootIndex: i,
+      stage: 0,
+      stageName: STAGE_NAMES[0],
+      path: "BASE",
+      categoryLabel: `第0階・${STAGE_NAMES[0]}`,
+      name: roots[i],
+      stars,
+      rarityText: `${stars}星・第0階 ${STAGE_NAMES[0]}`,
+      attr,
+      bloodline: `荒野原生・${attr}微弱血統`,
+      zone,
+      innateSkill: `${attr}${baseSkills[i % baseSkills.length]}`,
+      intro: `體型嬌小的第0階【${STAGE_NAMES[0]}】魔物「${roots[i]}」，具備${attr}屬性的原始本能，可經由 10 個進化階段邁向${STAGE_NAMES[10]}。`,
+      bg: `轉生於「${zone}」的${roots[i]}，正踏上從第0階「${STAGE_NAMES[0]}」一路進化至第10階「${STAGE_NAMES[10]}」的旅程。`,
+      atk: 16 + (i % 8) * 2,
+      def: 12 + (i % 6) * 2
+    });
+  }
+
+  // 第 1 階 ~ 第 10 階：每上升一個進化階段，種類數量嚴格多於前一階（第1~9階大量擴充），且每種魔獸皆有獨立名稱
+  for (let s = 1; s <= 10; s++) {
+    const targetCount = STAGE_TARGET_COUNTS[s];
+    const stageName = STAGE_NAMES[s];
+    const activeProfiles = s === 10
+      ? pathProfiles.filter(p => p.path.startsWith("FINAL_"))
+      : pathProfiles.filter(p => !p.path.startsWith("FINAL_"));
+
+    for (let idx = 0; idx < targetCount; idx++) {
+      const rootIdx = idx % roots.length;
+      const variantRound = Math.floor(idx / roots.length);
+      const prof = activeProfiles[idx % activeProfiles.length];
+      const core = roots[rootIdx].replace(/小|幼|雛/g, "");
+      const titleWord = uniqueTitleWords[(idx * 7 + s * 13 + variantRound) % uniqueTitleWords.length];
+      let candidateName = variantRound === 0
+        ? `${prof.prefix}${core}${prof.suffix}`
+        : `${titleWord}・${prof.prefix}${core}${prof.suffix}`;
+
+      let serial = 2;
+      while (usedNames.has(candidateName)) {
+        candidateName = `${titleWord}${serial}式・${prof.prefix}${core}${prof.suffix}`;
+        serial++;
+      }
+      usedNames.add(candidateName);
+
+      const stars = s === 10 ? 8 : Math.min(7, 2 + Math.floor((s + 1) / 2));
+      const categoryLabel = `第${s}階・${stageName}（${prof.tag}）`;
+
+      list.push({
+        id: id++,
+        rootIndex: rootIdx,
+        stage: s,
+        stageName,
+        path: prof.path,
+        categoryLabel,
+        name: candidateName,
+        stars,
+        rarityText: s === 10 ? `8星・第10階 ${stageName}（${prof.tag}）` : `${stars}星・第${s}階 ${stageName}`,
+        attr: prof.attr,
+        bloodline: `第${s}階【${stageName}】・${prof.attr}血脈`,
+        zone: prof.zone,
+        innateSkill: prof.skill,
+        intro: `由初級魔物「${roots[rootIdx]}」演進至「第${s}階・${stageName}」的${candidateName}，擁有${prof.attr}之力。`,
+        bg: `於「${prof.zone}」展現第${s}階【${stageName}】威能的${candidateName}，見證了吞噬與進化的蛻變。`,
+        atk: prof.atkBase + s * 22 + variantRound * 6,
+        def: prof.defBase + s * 18 + variantRound * 5
+      });
+    }
+  }
+
+  const stageCounts = {};
+  for (let s = 0; s <= 10; s++) {
+    stageCounts[s] = list.filter(m => m.stage === s).length;
+  }
+
+  return { list, byId: new Map(list.map(m => [m.id, m])), stageCounts, stageNames: STAGE_NAMES };
+})();
+
+/**
+ * 2. 故事生成器
+ */
+const STORY_ENGINE = (() => {
+  const openingStories = [
+    (m) => `你睜開雙眼，發現這片魔法世界早已沒有人類的蹤跡——古老城邦化作魔力奔流的廢墟，世間只剩弱肉強食的魔物。你轉生成為「${m.zone}」一隻初級魔物【${m.name}】，腦海與耳邊迴盪著神秘聲音：「去吞噬吧、去進化吧……唯有不斷吞噬與進化，直至成神為止！」`,
+    (m) => `魔力潮汐席捲著已無人類足跡的大地，萬物皆為魔物。你化身為初級魔物【${m.name}】降生於「${m.zone}」，一道古老意志在靈魂深處低語：「吞噬一切所能吞噬的血肉與魔力，跨越每一次進化，直到登臨神格！」`,
+    (m) => `在這個只有魔物生存、人類已徹底滅絕的魔法世界裡，你從沉睡中甦醒，成為初級魔物【${m.name}】。四周魔素翻湧，耳畔傳來不容抗拒的聲音：「別停下，吞噬、進化、再進化——直到你成為真正的神！」`
+  ];
+
+  const exploreStories = [
+    (m, item) => `${m.name}在「${m.zone}」的魔力草叢間鬼鬼祟祟地翻找，尾巴一甩掃落露水，竟從石縫裡挖出了【${item.name}】，彷彿聽見耳邊低語催促著快些吞下。`,
+    (m, item) => `趁著附近強大魔物尚未注意，${m.name}踮起腳尖在古樹根部嗅了嗅，一爪刨出閃著魔光的【${item.name}】，心裡忍不住盤算著這口養分能換來多少進化能量。`,
+    (m, item) => `${m.name}好奇地用鼻子拱開一片發光的苔蘚，意外滾出一顆【${item.name}】，四周靜悄悄的，只有體內渴望進化的本能正在蠢蠢欲動。`,
+    (m, item) => `在「${m.zone}」一處殘破魔法陣旁，${m.name}眨了眨眼盯著角落的【${item.name}】，小心翼翼叼起來時，耳邊似乎又響起那句「不斷吞噬，直至成神」的回音。`
+  ];
+
+  const adventureStories = [
+    (m, enemy) => `${m.name}剛踏進「${m.zone}」的迷霧小徑，前方草叢猛地炸開——【${enemy.name}】齜牙咧嘴衝了出來！耳邊的聲音立刻兴奋低語：「上了，吞噬牠，向進化邁進一步！」`,
+    (m, enemy) => `在「${m.zone}」晃蕩時，${m.name}迎面撞上了氣勢洶洶的【${enemy.name}】。兩隻魔物互相瞪視半秒，戰意瞬间點燃，空氣中滿是原始的獵食氣息。`,
+    (m, enemy) => `${m.name}正想看看前方有什麼新鮮事，【${enemy.name}】卻從高處躍下攔住去路！這場沒有人類旁觀的魔物對決，正是吞噬與成長的最佳舞台。`,
+    (m, enemy) => `魔力在「${m.zone}」隱隱震動，【${enemy.name}】低吼著現身在${m.name}面前——想要走向神級，眼前的敵人便是必經的試煉。`
+  ];
+
+  const trainStories = [
+    (m, picked) => `${m.name}在僻靜空地反覆磨練本能，汗水與${m.attr}氣息交織，【${picked}】在一次次突破極限中變得更加紮實。`,
+    (m, picked) => `迎著微風與試煉節奏，${m.name}專注鍛鍊身軀與意志，【${picked}】隨之穩步提升，為下一場吞噬做好準備。`
+  ];
+
+  const eatStories = [
+    (m, item) => `${m.name}一口吞下【${item.name}】，暖流順著經脈擴散全身，體內的進化能量隨之湧動翻騰。`,
+    (m, item) => `將【${item.name}】化作養分吞噬後，${m.name}感覺血脈微微發燙，一股新的力量正在體內悄然凝聚。`
+  ];
+
+  const evoStories = [
+    (prevName, nextM) => `耀眼的光芒與狂暴氣息包圍了${prevName}！身軀在劇烈蛻變中重組，當光芒散去時，全新的「${nextM.name}」已昂首立於天地之間。`,
+    (prevName, nextM) => `吞噬累積的進化能量終於爆發！${prevName}打破原有種族桎梏，化為氣勢截然不同的「${nextM.name}」，踏上更高維度的傳說之路。`
+  ];
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  return {
+    opening: (m) => pick(openingStories)(m),
+    explore: (m, item) => pick(exploreStories)(m, item),
+    adventure: (m, enemy) => pick(adventureStories)(m, enemy),
+    train: (m, picked) => pick(trainStories)(m, picked),
+    eat: (m, item) => pick(eatStories)(m, item),
+    evolve: (prevName, nextM) => pick(evoStories)(prevName, nextM)
+  };
+})();
+
+/**
+ * 3. 道具資料庫
+ */
+const BUFF_DURATION_MS = 30 * 60 * 1000; // 30分鐘
+const STAMINA_MAX = 300;
+const STAMINA_COST = 15;
+
+const ITEM_CATALOG = {
+  wildBerry: {
+    id: "wildBerry",
+    name: "荒野靈果",
+    type: "FOOD",
+    attrTag: "自然",
+    hpHeal: 45,
+    mpHeal: 15,
+    staminaHeal: 12,
+    tempAtk: 4,
+    tempDef: 2,
+    evoGain: 0,
+    rarity: "普通食物",
+    desc: "恢復45血量、15魔力、+12體力；30分鐘內暫時+4攻擊、+2防禦（無進化能量）。"
+  },
+  honeyMeat: {
+    id: "honeyMeat",
+    name: "蜜汁獸肉排",
+    type: "FOOD",
+    attrTag: "力量",
+    hpHeal: 90,
+    mpHeal: 25,
+    staminaHeal: 24,
+    tempAtk: 8,
+    tempDef: 6,
+    evoGain: 0,
+    rarity: "精良食物",
+    desc: "恢復90血量、25魔力、+24體力；30分鐘內暫時+8攻擊、+6防禦（無進化能量）。"
+  },
+  holyCrystal: {
+    id: "holyCrystal",
+    name: "聖輝靈晶",
+    type: "TREASURE",
+    attrTag: "聖光",
+    hpHeal: 40,
+    mpHeal: 40,
+    evoChance: 0.45,
+    evoGainMin: 2,
+    evoGainMax: 6,
+    statChance: 0.65,
+    atkGain: 3,
+    defGain: 2,
+    attrOverride: "聖光 / 靈動",
+    bloodlineOverride: "聖輝靈脈・聖光共鳴血統",
+    skillChance: 0.45,
+    skillPool: ["聖光治癒", "淨化衝擊", "神聖護盾"],
+    rarity: "稀有寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與聖光技能。"
+  },
+  mutCore: {
+    id: "mutCore",
+    name: "異變星核",
+    type: "TREASURE",
+    attrTag: "異變",
+    hpHeal: 30,
+    mpHeal: 30,
+    evoChance: 0.5,
+    evoGainMin: 3,
+    evoGainMax: 8,
+    statChance: 0.7,
+    atkGain: 4,
+    defGain: 3,
+    attrOverride: "混沌 / 晶化",
+    bloodlineOverride: "畸變源核・混沌裂變血統",
+    skillChance: 0.5,
+    skillPool: ["基因超頻", "晶刺齊射", "虛空閃現"],
+    rarity: "史詩寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與異變技能。"
+  },
+  abyssPearl: {
+    id: "abyssPearl",
+    name: "深淵魔珠",
+    type: "TREASURE",
+    attrTag: "深淵",
+    hpHeal: 20,
+    mpHeal: 50,
+    evoChance: 0.55,
+    evoGainMin: 4,
+    evoGainMax: 9,
+    statChance: 0.72,
+    atkGain: 5,
+    defGain: 3,
+    attrOverride: "暗影 / 深淵",
+    bloodlineOverride: "深淵魔珠・暗蝕歸墟血統",
+    skillChance: 0.52,
+    skillPool: ["暗影侵蝕", "魔焰爆裂", "深淵汲取"],
+    rarity: "史詩寶物",
+    desc: "吞食有機率獲得少量進化能量、能力、屬性、血脈與深淵技能。"
+  },
+  godRelic: {
+    id: "godRelic",
+    name: "太古神魔殘片",
+    type: "TREASURE",
+    attrTag: "神魔",
+    hpHeal: 100,
+    mpHeal: 100,
+    evoChance: 0.75,
+    evoGainMin: 6,
+    evoGainMax: 14,
+    statChance: 0.85,
+    atkGain: 8,
+    defGain: 7,
+    attrOverride: "創世 / 混沌神魔",
+    bloodlineOverride: "太古神魔・萬象本源血統",
+    skillChance: 0.65,
+    skillPool: ["太古龍威", "神魔共鳴", "滅世雷霆"],
+    rarity: "傳說寶物",
+    desc: "吞食有機率獲得進化能量、能力、屬性、血脈與太古技能。"
+  }
+};
+
+/**
+ * 4. 背景自動存檔與離線/斷網每5分鐘回復1點體力管理器
+ */
+const STAMINA_REGEN_MS = 1 * 60 * 1000;
+
+const AUTO_SAVE = (() => {
+  const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V22";
+  const SNAPSHOT_KEY = "ABYSS_EVOLUTION_SNAPSHOTS_V22";
+  const SNAP_TS_KEY = "ABYSS_EVOLUTION_LAST_WRITE_TS_V22";
+
+  function newCharacterState() {
+    const randLowId = Math.floor(Math.random() * 150) + 1;
+    const m = MONSTER_DEX.byId.get(randLowId) || MONSTER_DEX.list[0];
+    const openingStory = STORY_ENGINE.opening(m);
+    return {
+      schemaVersion: 22,
+      selectedId: randLowId,
+      unlockedIds: [randLowId],
+      level: 1,
+      hp: 100,
+      maxHp: 100,
+      mp: 50,
+      maxMp: 50,
+      atkBonus: 0,
+      defBonus: 0,
+      customAttr: "",
+      customBloodline: "",
+      tempBuff: { atk: 0, def: 0, expiresAt: 0 },
+      stamina: STAMINA_MAX,
+      exp: 0,
+      nextExp: 100,
+      evoEnergy: 0,
+      evoThreshold: 120,
+      evoStageReached: 0,
+      devourStats: { holy: 0, mut: 0, abyss: 0 },
+      skills: [m.innateSkill],
+      bag: {
+        wildBerry: 2,
+        honeyMeat: 1,
+        holyCrystal: 0,
+        mutCore: 0,
+        abyssPearl: 0,
+        godRelic: 0
+      },
+      currentStory: openingStory,
+      lastStaminaAt: Date.now(),
+      lastTickAt: Date.now(),
+      logs: [
+        { text: `隨機轉生為初級魔物「${m.name}」（${m.rarityText}，所在地：${m.zone}）。`, cls: "good" },
+        { text: openingStory, cls: "story" }
+      ]
+    };
+  }
+
+  function applyOfflineStaminaRegen(st) {
+    const now = Date.now();
+    if (st.tempBuff && st.tempBuff.expiresAt && now >= Number(st.tempBuff.expiresAt)) {
+      st.tempBuff = { atk: 0, def: 0, expiresAt: 0 };
+    }
+    const anchor = Number(st.lastStaminaAt || st.lastTickAt || now);
+    if (st.stamina >= STAMINA_MAX) {
+      st.lastStaminaAt = now;
+      return { recovered: 0, state: st };
+    }
+    const elapsed = Math.max(0, now - anchor);
+    const steps = Math.floor(elapsed / STAMINA_REGEN_MS);
+    if (steps > 0) {
+      const prev = st.stamina;
+      st.stamina = Math.min(STAMINA_MAX, st.stamina + steps);
+      const actualGain = st.stamina - prev;
+      st.lastStaminaAt = st.stamina >= STAMINA_MAX ? now : anchor + steps * STAMINA_REGEN_MS;
+      return { recovered: actualGain, state: st };
+    }
+    return { recovered: 0, state: st };
+  }
+
+  function sanitize(raw) {
+    const base = newCharacterState();
+    if (!raw || typeof raw !== "object") return base;
+
+    const unlockedSet = new Set(
+      Array.isArray(raw.unlockedIds)
+        ? raw.unlockedIds.map(n => Math.floor(Number(n))).filter(n => n >= 1 && n <= MONSTER_DEX.list.length)
+        : [base.selectedId]
+    );
+    const selectedId = unlockedSet.has(Number(raw.selectedId)) ? Number(raw.selectedId) : base.selectedId;
+    unlockedSet.add(selectedId);
+
+    const bag = {};
+    for (const key of Object.keys(ITEM_CATALOG)) {
+      bag[key] = raw.bag && Number.isFinite(Number(raw.bag[key])) ? Math.max(0, Math.floor(Number(raw.bag[key]))) : 0;
+    }
+
+    const skills = Array.isArray(raw.skills) && raw.skills.length > 0
+      ? Array.from(new Set(raw.skills.map(String)))
+      : base.skills;
+
+    const clean = {
+      schemaVersion: 22,
+      selectedId,
+      unlockedIds: Array.from(unlockedSet).sort((a, b) => a - b),
+      level: Math.max(1, Math.min(999, Math.floor(Number(raw.level) || 1))),
+      hp: Math.max(1, Math.floor(Number(raw.hp) || 100)),
+      maxHp: Math.max(50, Math.floor(Number(raw.maxHp) || 100)),
+      mp: Math.max(0, Math.floor(Number(raw.mp) || 50)),
+      maxMp: Math.max(20, Math.floor(Number(raw.maxMp) || 50)),
+      atkBonus: Math.max(0, Math.floor(Number(raw.atkBonus) || 0)),
+      defBonus: Math.max(0, Math.floor(Number(raw.defBonus) || 0)),
+      customAttr: typeof raw.customAttr === "string" ? raw.customAttr : "",
+      customBloodline: typeof raw.customBloodline === "string" ? raw.customBloodline : "",
+      tempBuff: (raw.tempBuff && Number(raw.tempBuff.expiresAt) > Date.now()) ? { atk: Math.max(0, Math.floor(Number(raw.tempBuff.atk) || 0)), def: Math.max(0, Math.floor(Number(raw.tempBuff.def) || 0)), expiresAt: Number(raw.tempBuff.expiresAt) } : { atk: 0, def: 0, expiresAt: 0 },
+      stamina: Math.max(0, Math.min(STAMINA_MAX, Math.floor(Number(raw.stamina) ?? STAMINA_MAX))),
+      exp: Math.max(0, Math.floor(Number(raw.exp) || 0)),
+      nextExp: Math.max(100, Math.floor(Number(raw.nextExp) || 100)),
+      evoEnergy: Math.max(0, Math.floor(Number(raw.evoEnergy) || 0)),
+      evoThreshold: Math.max(100, Math.floor(Number(raw.evoThreshold) || 100)),
+      evoStageReached: Math.max(0, Math.min(10, Math.floor(Number(raw.evoStageReached) || 0))),
+      devourStats: {
+        holy: Math.max(0, Math.floor(Number(raw.devourStats?.holy) || 0)),
+        mut: Math.max(0, Math.floor(Number(raw.devourStats?.mut) || 0)),
+        abyss: Math.max(0, Math.floor(Number(raw.devourStats?.abyss) || 0))
+      },
+      skills,
+      bag,
+      currentStory: typeof raw.currentStory === "string" && raw.currentStory.trim() ? raw.currentStory : base.currentStory,
+      lastStaminaAt: Number.isFinite(Number(raw.lastStaminaAt)) ? Number(raw.lastStaminaAt) : (Number(raw.lastTickAt) || Date.now()),
+      lastTickAt: Number(raw.lastTickAt) || Date.now(),
+      logs: Array.isArray(raw.logs) ? raw.logs.slice(0, 12) : base.logs
+    };
+
+    return applyOfflineStaminaRegen(clean).state;
+  }
+
+  function getSnapshots() {
+    try {
+      const s = localStorage.getItem(SNAPSHOT_KEY);
+      const p = s ? JSON.parse(s) : [];
+      return Array.isArray(p) ? p : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function load() {
+    let loaded = null;
+    try {
+      const rawStr = localStorage.getItem(PRIMARY_KEY);
+      if (rawStr) loaded = sanitize(JSON.parse(rawStr));
+      else {
+        const snaps = getSnapshots();
+        if (snaps.length > 0) loaded = sanitize(snaps[0].data);
+      }
+    } catch {
+      const snaps = getSnapshots();
+      if (snaps.length > 0) loaded = sanitize(snaps[0].data);
+    }
+
+    if (!loaded) loaded = newCharacterState();
+
+    const prevStamina = loaded.stamina;
+    const regenResult = applyOfflineStaminaRegen(loaded);
+    if (regenResult.recovered > 0) {
+      loaded.logs.unshift({
+        text: `離線／靜置期間體力每 1 分鐘回復 1 點，共回復 +${regenResult.recovered} 體力（${prevStamina} → ${loaded.stamina}/${STAMINA_MAX}）。`,
+        cls: "good"
+      });
+      loaded.logs = loaded.logs.slice(0, 10);
+    }
+    return loaded;
+  }
+
+  function write(st, forceSnap = false) {
+    const clean = sanitize(st);
+    try {
+      localStorage.setItem(PRIMARY_KEY, JSON.stringify(clean));
+      const now = Date.now();
+      const lastTs = Number(localStorage.getItem(SNAP_TS_KEY) || 0);
+      if (forceSnap || now - lastTs > 15000) {
+        const snaps = getSnapshots();
+        snaps.unshift({ savedAt: now, data: clean });
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snaps.slice(0, 5)));
+        localStorage.setItem(SNAP_TS_KEY, String(now));
+      }
+    } catch {}
+  }
+
+  return { load, write, sanitize, applyOfflineStaminaRegen, newCharacterState };
+})();
+
+/**
+ * 5. 奇遇系統（5% 機率於冒險時出現：古蹟傳承、靈泉洗禮；依角色屬性／階段／吞噬傾向產生不同收穫）
+ */
+const ENCOUNTER_CHANCE = 0.05; // 5%
+
+function getCharacterProfile(m) {
+  const attr = m.attr || "";
+  const isLightOrSpirit = attr.includes("聖光") || attr.includes("星辰") || attr.includes("天命") || attr.includes("創世") || attr.includes("疾風") || attr.includes("寒冰");
+  const isAbyssOrDemon = attr.includes("暗影") || attr.includes("幽冥") || attr.includes("深淵") || attr.includes("滅世") || attr.includes("血焰") || attr.includes("魔");
+  const isMutOrChaos = attr.includes("混沌") || attr.includes("虛空") || attr.includes("晶化") || attr.includes("異變") || attr.includes("大地") || attr.includes("雷電");
+  const isGodStage = (m.stage || 0) >= 10;
+
+  let affinity = "BALANCED";
+  if (isAbyssOrDemon && state.devourStats.abyss >= state.devourStats.holy) {
+    affinity = "ABYSS";
+  } else if (isMutOrChaos && state.devourStats.mut >= state.devourStats.holy) {
+    affinity = "MUT";
+  } else if (isLightOrSpirit) {
+    affinity = "HOLY";
+  }
+
+  return { affinity, isGodStage, attr };
+}
+
+function createRandomEncounter() {
+  const cur = getCurrentMonster();
+  const profile = getCharacterProfile(cur);
+  const type = Math.random() < 0.5 ? "ANCIENT_HERITAGE" : "SPRING_BAPTISM";
+
+  if (type === "ANCIENT_HERITAGE") {
+    const expGain = Math.round(160 * (1 + (cur.stage || 0) * 0.25));
+    return {
+      type,
+      title: "🏛️ 奇遇：古蹟傳承（出現機率 5%）",
+      desc: `${cur.name}在「${cur.zoneName}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性、血脈或技能。`,
+      roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
+      choices: [
+        {
+          id: "碑文共鳴",
+          label: "📜 參悟上古碑文",
+          resolve: () => {
+            const notes = [`+${expGain} EXP`];
+            gainExp(expGain);
+            if (Math.random() < 0.45) {
+              const eGain = Math.floor(Math.random() * 5) + 2;
+              state.evoEnergy += eGain;
+              state.devourStats.holy += eGain;
+              notes.push(`+${eGain} 進化能量`);
+            }
+            if (Math.random() < 0.65) {
+              const aGain = Math.floor(Math.random() * 4) + 2;
+              state.atkBonus += aGain;
+              notes.push(`攻擊+${aGain}`);
+            }
+            if (Math.random() < 0.4) {
+              state.customAttr = "古蹟 / 聖靈";
+              notes.push("屬性轉化為【古蹟 / 聖靈】");
+            }
+            if (Math.random() < 0.35) {
+              state.customBloodline = "古碑傳承血脈";
+              notes.push("血脈覺醒為【古碑傳承血脈】");
+            }
+            if (Math.random() < 0.5) {
+              const sk = ["古蹟共鳴", "聖紋淨化", "神格古印"][Math.floor(Math.random() * 3)];
+              if (learnSkill(sk)) notes.push(`領悟【${sk}】`);
+            }
+            setStory(`${cur.name}參悟【古蹟傳承】石碑，收穫：${notes.join("、")}。`, true);
+            pushLog(`奇遇【古蹟傳承・參悟碑文】：${notes.join("、")}！`, "good");
+          }
+        },
+        {
+          id: "開啟傳承寶匣",
+          label: "🗝️ 撬開古蹟寶匣",
+          resolve: () => {
+            const notes = [];
+            const treasureKey = ["holyCrystal", "mutCore", "abyssPearl", "godRelic"][Math.floor(Math.random() * 4)];
+            state.bag[treasureKey] = (state.bag[treasureKey] || 0) + 1;
+            notes.push(`取得【${ITEM_CATALOG[treasureKey].name}】`);
+            if (Math.random() < 0.4) {
+              const eGain = Math.floor(Math.random() * 4) + 1;
+              state.evoEnergy += eGain;
+              notes.push(`+${eGain} 進化能量`);
+            }
+            if (Math.random() < 0.6) {
+              const dGain = Math.floor(Math.random() * 4) + 2;
+              state.defBonus += dGain;
+              notes.push(`防禦+${dGain}`);
+            }
+            if (Math.random() < 0.3) {
+              state.customBloodline = "古匣秘藏血脈";
+              notes.push("血脈轉化為【古匣秘藏血脈】");
+            }
+            setStory(`${cur.name}開啟【古蹟傳承】寶匣，收穫：${notes.join("、")}。`, true);
+            pushLog(`奇遇【古蹟傳承・開啟寶匣】：${notes.join("、")}！`, "good");
+          }
+        }
+      ]
+    };
+  }
+
+  // 靈泉洗禮
+  return {
+    type: "SPRING_BAPTISM",
+    title: "💧 奇遇：靈泉洗禮（出現機率 5%）",
+    desc: `${cur.name}在「${cur.zoneName}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性、血脈或技能。`,
+    roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
+    choices: [
+      {
+        id: "沉浸靈泉洗禮",
+        label: "🌊 沉浸靈泉洗禮",
+        resolve: () => {
+          const notes = ["血魔全滿", "最大血量+25", "最大魔力+15"];
+          state.maxHp += 25;
+          state.maxMp += 15;
+          state.hp = state.maxHp;
+          state.mp = state.maxMp;
+          if (Math.random() < 0.45) {
+            const eGain = Math.floor(Math.random() * 5) + 2;
+            state.evoEnergy += eGain;
+            notes.push(`+${eGain} 進化能量`);
+          }
+          if (Math.random() < 0.4) {
+            state.customAttr = "靈泉 / 淨化";
+            notes.push("屬性轉化為【靈泉 / 淨化】");
+          }
+          if (Math.random() < 0.35) {
+            state.customBloodline = "靈泉洗禮血脈";
+            notes.push("血脈覺醒為【靈泉洗禮血脈】");
+          }
+          if (Math.random() < 0.45) {
+            const sk = ["靈泉湧動", "淨水護體", "天泉共鳴"][Math.floor(Math.random() * 3)];
+            if (learnSkill(sk)) notes.push(`領悟【${sk}】`);
+          }
+          setStory(`${cur.name}接受【靈泉洗禮】，收穫：${notes.join("、")}。`, true);
+          pushLog(`奇遇【靈泉洗禮・沉浸】：${notes.join("、")}！`, "good");
+        }
+      },
+      {
+        id: "汲取靈泉精華",
+        label: "🫙 汲取靈泉精華",
+        resolve: () => {
+          const notes = [];
+          const pickKey = Math.random() < 0.5 ? "honeyMeat" : "mutCore";
+          state.bag[pickKey] = (state.bag[pickKey] || 0) + 1;
+          notes.push(`取得【${ITEM_CATALOG[pickKey].name}】`);
+          if (Math.random() < 0.4) {
+            const eGain = Math.floor(Math.random() * 4) + 1;
+            state.evoEnergy += eGain;
+            notes.push(`+${eGain} 進化能量`);
+          }
+          if (Math.random() < 0.65) {
+            const aGain = Math.floor(Math.random() * 3) + 2;
+            const dGain = Math.floor(Math.random() * 3) + 2;
+            state.atkBonus += aGain;
+            state.defBonus += dGain;
+            notes.push(`攻擊+${aGain}、防禦+${dGain}`);
+          }
+          if (Math.random() < 0.3) {
+            state.customAttr = "靈氣 / 潮汐";
+            notes.push("屬性轉化為【靈氣 / 潮汐】");
+          }
+          setStory(`${cur.name}汲取【靈泉洗禮】精華，收穫：${notes.join("、")}。`, true);
+          pushLog(`奇遇【靈泉洗禮・汲取】：${notes.join("、")}！`, "good");
+        }
+      }
+    ]
+  };
+}
+
+/**
+ * 6. 核心遊戲系統
+ */
+let state = AUTO_SAVE.load();
+let activeBattle = null;
+let activeEncounter = null;
+let evoChoices = [];
+let abilityOpen = false;
+let bagOpen = false;
+let dexOpen = false;
+let dexPage = 1;
+const DEX_PAGE_SIZE = 12;
+
+function pushLog(text, cls = "") {
+  state.logs.unshift({ text, cls });
+  if (state.logs.length > 10) state.logs.pop();
+}
+
+function setStory(storyText, alsoLog = true) {
+  state.currentStory = storyText;
+  if (alsoLog) {
+    pushLog(`故事：${storyText}`, "story");
+  }
+}
+
+function getCurrentMonster() {
+  return MONSTER_DEX.byId.get(state.selectedId) || MONSTER_DEX.list[0];
+}
+
+function getActiveTempBuff() {
+  if (state.tempBuff && Number(state.tempBuff.expiresAt) > Date.now()) {
+    return {
+      atk: Number(state.tempBuff.atk) || 0,
+      def: Number(state.tempBuff.def) || 0,
+      remainingMs: Number(state.tempBuff.expiresAt) - Date.now()
+    };
+  }
+  return { atk: 0, def: 0, remainingMs: 0 };
+}
+
+function getDisplayAttr(m) {
+  return state.customAttr ? state.customAttr : m.attr;
+}
+
+function getDisplayBloodline(m) {
+  return state.customBloodline ? state.customBloodline : m.bloodline;
+}
+
+function getPlayerStats() {
+  const m = getCurrentMonster();
+  const buff = getActiveTempBuff();
+  const atk = m.atk + state.level * 5 + state.atkBonus + buff.atk;
+  const def = m.def + state.level * 4 + state.defBonus + buff.def;
+  return { m, atk, def, buff };
+}
+
+function learnSkill(skillName) {
+  if (!skillName) return false;
+  if (!state.skills.includes(skillName)) {
+    state.skills.push(skillName);
+    pushLog(`領悟新技能：【${skillName}】！`, "good");
+    return true;
+  }
+  return false;
+}
+
+function gainExp(amount) {
+  if (amount <= 0) return;
+  state.exp += amount;
+  while (state.exp >= state.nextExp && state.level < 999) {
+    state.exp -= state.nextExp;
+    state.level += 1;
+    state.nextExp = Math.round(state.nextExp * 1.16);
+    state.maxHp += 24;
+    state.hp = state.maxHp;
+    state.maxMp += 14;
+    state.mp = state.maxMp;
+    pushLog(`升級至 Lv.${state.level}！（血量與魔力上限提升；等級提升不會直接進化，仍需吞噬累積進化能量並達各階段指定等級）`, "good");
+  }
+  checkEvolutionTrigger(true);
+}
+
+function getStageMonster(rootIndex, stage, pathCode) {
+  return MONSTER_DEX.list.find(
+    m => m.rootIndex === rootIndex && m.stage === stage && m.path === pathCode
+  );
+}
+
+function buildThreeEvolutionDirections() {
+  const cur = getCurrentMonster();
+  const r = cur.rootIndex;
+  const nextStage = Math.min(10, Math.max(1, (cur.stage || 0) + 1));
+  const stageName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[nextStage]) || `第${nextStage}階`;
+  const d = state.devourStats;
+
+  if (nextStage === 10) {
+    const pool10 = MONSTER_DEX.list.filter(m => m.stage === 10 && m.rootIndex === r);
+    const fallback10 = MONSTER_DEX.list.filter(m => m.stage === 10);
+    const candidates = pool10.length >= 3 ? pool10 : fallback10;
+    const ordered = d.abyss > d.holy
+      ? [candidates[2], candidates[3] || candidates[1], candidates[1]]
+      : d.mut > d.holy
+        ? [candidates[1], candidates[3] || candidates[2], candidates[0]]
+        : [candidates[0], candidates[1], candidates[2]];
+
+    return {
+      dominantLabel: `第10階・${stageName}`,
+      options: ordered.filter(Boolean).slice(0, 3)
+    };
+  }
+
+  const stagePool = MONSTER_DEX.list.filter(m => m.stage === nextStage && m.rootIndex === r);
+  const evo = stagePool.find(m => m.path === "EVO") || stagePool[0];
+  const mut = stagePool.find(m => m.path === "MUT") || stagePool[1] || stagePool[0];
+  const demon = stagePool.find(m => m.path === "DEMON") || stagePool[2] || stagePool[0];
+
+  let ordered = [evo, mut, demon];
+  let dominantLabel = `第${nextStage}階・${stageName}`;
+  if (d.abyss >= d.holy && d.abyss >= d.mut && d.abyss > 0) {
+    ordered = [demon, mut, evo];
+    dominantLabel = `第${nextStage}階・${stageName}（魔化傾向）`;
+  } else if (d.mut >= d.holy && d.mut > 0) {
+    ordered = [mut, evo, demon];
+    dominantLabel = `第${nextStage}階・${stageName}（畸變傾向）`;
+  } else if (d.holy > 0) {
+    ordered = [evo, mut, demon];
+    dominantLabel = `第${nextStage}階・${stageName}（聖靈傾向）`;
+  }
+
+  return {
+    dominantLabel,
+    options: ordered.filter(Boolean)
+  };
+}
+
+const EVOLUTION_REQUIRED_LEVELS = {
+  1: 12,
+  2: 32,
+  3: 65,
+  4: 110,
+  5: 170,
+  6: 245,
+  7: 335,
+  8: 440,
+  9: 560,
+  10: 680
+};
+
+function getTargetEvolutionStage() {
+  const cur = getCurrentMonster();
+  return Math.min(10, Math.max(1, (cur.stage || 0) + 1));
+}
+
+function getRequiredLevelForNextEvolution() {
+  const nextStage = getTargetEvolutionStage();
+  return EVOLUTION_REQUIRED_LEVELS[nextStage] || 5;
+}
+
+function checkEvolutionTrigger(notifyIfLvShort = false) {
+  const nextStage = getTargetEvolutionStage();
+  const reqLv = EVOLUTION_REQUIRED_LEVELS[nextStage] || 5;
+
+  if (state.evoEnergy >= state.evoThreshold) {
+    if (state.level < reqLv) {
+      if (evoChoices.length === 0 && notifyIfLvShort) {
+        pushLog(
+          `進化能量已達 ${state.evoEnergy}/${state.evoThreshold}，但進入【第 ${nextStage} 進化階段】需達 Lv.${reqLv} 以上（目前 Lv.${state.level}，還差 ${reqLv - state.level} 級）。`,
+          "warn"
+        );
+      }
+      return;
+    }
+    if (evoChoices.length === 0) {
+      const built = buildThreeEvolutionDirections();
+      evoChoices = built.options;
+      pushLog(`進化能量與等級（Lv.${state.level} ≥ Lv.${reqLv}）皆已達標！開啟【${built.dominantLabel}】三種進化方向！`, "warn");
+    }
+  }
+}
+
+function applyEvolutionChoice(targetId) {
+  const nextM = MONSTER_DEX.byId.get(targetId);
+  if (!nextM) return;
+
+  const reqLv = EVOLUTION_REQUIRED_LEVELS[nextM.stage] || 5;
+  if (state.evoEnergy < state.evoThreshold || state.level < reqLv) {
+    pushLog(`尚未符合【${nextM.categoryLabel}】進化條件（需進化能量 ${state.evoThreshold} 且等級達 Lv.${reqLv} 以上）。`, "warn");
+    renderAll();
+    return;
+  }
+
+  const prevMonster = getCurrentMonster();
+  if (!state.unlockedIds.includes(targetId)) {
+    state.unlockedIds.push(targetId);
+    state.unlockedIds.sort((a, b) => a - b);
+  }
+
+  state.selectedId = targetId;
+  state.evoEnergy = Math.max(0, state.evoEnergy - state.evoThreshold);
+  state.evoStageReached = Math.max(state.evoStageReached, nextM.stage);
+  state.evoThreshold = Math.round(state.evoThreshold * 1.65) + 60;
+  state.maxHp += 55;
+  state.hp = state.maxHp;
+  state.maxMp += 30;
+  state.mp = state.maxMp;
+  learnSkill(nextM.innateSkill);
+
+  evoChoices = [];
+  setStory(STORY_ENGINE.evolve(prevMonster.name, nextM), true);
+  pushLog(`【${nextM.categoryLabel}】成功！蛻變為「${nextM.name}」（屬性：${nextM.attr}），下次進化能量需求提升至 ${state.evoThreshold}！`, "good");
+  AUTO_SAVE.write(state, true);
+  renderAll();
+}
+
+function consumeStamina(cost = STAMINA_COST) {
+  if (state.stamina < cost) {
+    pushLog(`體力不足（需要 ${cost} 體力，目前 ${state.stamina}/${STAMINA_MAX}；每 1 分鐘自動回復 1 點）。`, "warn");
+    renderAll();
+    return false;
+  }
+  const wasFull = state.stamina >= STAMINA_MAX;
+  state.stamina -= cost;
+  if (wasFull) {
+    state.lastStaminaAt = Date.now();
+  }
+  return true;
+}
+
+function selectEncounterChoice(choiceId) {
+  if (!activeEncounter) return;
+  const chosen = activeEncounter.choices.find(c => c.id === choiceId);
+  activeEncounter = null;
+  if (chosen && typeof chosen.resolve === "function") {
+    chosen.resolve();
+  }
+  checkEvolutionTrigger();
+  AUTO_SAVE.write(state, true);
+  renderAll();
+}
+
+function doExplore() {
+  if (activeBattle || activeEncounter) {
+    pushLog("目前正在事件或戰鬥中，請先完成當前行動！", "warn");
+    renderAll();
+    return;
+  }
+  if (!consumeStamina(STAMINA_COST)) return;
+
+  const cur = getCurrentMonster();
+  const roll = Math.random();
+  let foundKey = "wildBerry";
+  if (roll < 0.34) foundKey = "wildBerry";
+  else if (roll < 0.58) foundKey = "honeyMeat";
+  else if (roll < 0.74) foundKey = "holyCrystal";
+  else if (roll < 0.87) foundKey = "mutCore";
+  else if (roll < 0.96) foundKey = "abyssPearl";
+  else foundKey = "godRelic";
+
+  state.bag[foundKey] = (state.bag[foundKey] || 0) + 1;
+  const item = ITEM_CATALOG[foundKey];
+  setStory(STORY_ENGINE.explore(cur, item), true);
+  pushLog(`探索：發現【${item.name}】（${item.rarity}）並已存入背包（探索不獲得經驗值）。`, "good");
+
+  AUTO_SAVE.write(state);
+  renderAll();
+}
+
+function spawnEnemyMonster() {
+  const { atk, def } = getPlayerStats();
+  const basePool = MONSTER_DEX.list.slice(0, 150);
+  const template = basePool[Math.floor(Math.random() * basePool.length)];
+  const tierRoll = Math.random();
+
+  let grade = "普通魔物";
+  let scale = 0.85;
+  let evoEnergyReward = 4;
+  let expReward = 160;
+  let tendency = "holy";
+
+  if (tierRoll > 0.86) {
+    grade = "深淵精英魔物";
+    scale = 1.25;
+    evoEnergyReward = 9;
+    expReward = 340;
+    tendency = "abyss";
+  } else if (tierRoll > 0.65) {
+    grade = "異變強襲魔物";
+    scale = 1.08;
+    evoEnergyReward = 6;
+    expReward = 240;
+    tendency = "mut";
+  } else {
+    tendency = ["holy", "mut", "abyss"][Math.floor(Math.random() * 3)];
+  }
+
+  const enemyLv = Math.max(1, state.level + Math.floor(Math.random() * 3) - 1);
+  const maxHp = Math.round((75 + enemyLv * 18) * scale);
+  const enemyAtk = Math.max(10, Math.round((atk * 0.72 + enemyLv * 3) * scale));
+  const enemyDef = Math.max(5, Math.round((def * 0.65 + enemyLv * 2) * scale));
+
+  const skillPool = [
+    template.innateSkill,
+    "狂暴撕咬",
+    "暗影突襲",
+    "元素衝擊",
+    "硬化甲殼",
+    "深淵咆哮"
+  ];
+  const enemySkill = skillPool[Math.floor(Math.random() * skillPool.length)];
+
+  if (template && template.id && !state.unlockedIds.includes(template.id)) {
+    state.unlockedIds.push(template.id);
+    state.unlockedIds.sort((a, b) => a - b);
+  }
+
+  return {
+    name: `${grade}・${template.name}`,
+    grade,
+    attr: template.attr,
+    level: enemyLv,
+    hp: maxHp,
+    maxHp,
+    atk: enemyAtk,
+    def: enemyDef,
+    skill: enemySkill,
+    evoEnergyReward,
+    expReward,
+    tendency
+  };
+}
+
+function doAdventure() {
+  if (activeBattle || activeEncounter) {
+    pushLog("已經在奇遇或回合制戰鬥中，請先完成當前操作！", "warn");
+    renderAll();
+    return;
+  }
+  if (!consumeStamina(STAMINA_COST)) return;
+
+  const cur = getCurrentMonster();
+
+  // 冒險時 5% 機率隨機出現奇遇（古蹟傳承、靈泉洗禮）
+  if (Math.random() < ENCOUNTER_CHANCE) {
+    activeEncounter = createRandomEncounter();
+    setStory(`${cur.name}在「${cur.zone}」冒險時觸發了【${activeEncounter.title.replace("🏛️ 奇遇：", "").replace("💧 奇遇：", "").replace("（出現機率 5%）", "")}】！`, true);
+    pushLog(`冒險觸發 5% 機率奇遇：【${activeEncounter.title.replace("（出現機率 5%）", "")}】，請選擇應對方式！`, "warn");
+    AUTO_SAVE.write(state);
+    renderAll();
+    return;
+  }
+
+  activeBattle = spawnEnemyMonster();
+  setStory(STORY_ENGINE.adventure(cur, activeBattle), true);
+  pushLog(`冒險遭遇：【${activeBattle.name}】（Lv.${activeBattle.level}｜屬性：${activeBattle.attr}），進入回合制戰鬥！`, "warn");
+  AUTO_SAVE.write(state);
+  renderAll();
+}
+
+function resolveBattleVictory(enemy) {
+  const cur = getCurrentMonster();
+  activeBattle = null;
+
+  state.evoEnergy += enemy.evoEnergyReward;
+  state.devourStats[enemy.tendency] = (state.devourStats[enemy.tendency] || 0) + enemy.evoEnergyReward;
+
+  const learnChance = enemy.grade.includes("普通") ? 0.25 : 0.45;
+  let skillMsg = "（未領悟新技能）";
+  if (Math.random() < learnChance) {
+    if (!state.skills.includes(enemy.skill)) {
+      state.skills.push(enemy.skill);
+      skillMsg = `、機率領悟技能【${enemy.skill}】`;
+    } else {
+      skillMsg = "（已掌握同類技能）";
+    }
+  }
+
+  const lootKeys = enemy.grade.includes("深淵")
+    ? ["abyssPearl", "godRelic", "honeyMeat"]
+    : enemy.grade.includes("異變")
+      ? ["mutCore", "honeyMeat", "holyCrystal"]
+      : ["wildBerry", "honeyMeat", "holyCrystal"];
+  const lootKey = lootKeys[Math.floor(Math.random() * lootKeys.length)];
+  state.bag[lootKey] = (state.bag[lootKey] || 0) + 1;
+  const lootItem = ITEM_CATALOG[lootKey];
+
+  setStory(`${cur.name}擊倒【${enemy.name}】，獲得 +${enemy.expReward} 經驗值與 +${enemy.evoEnergyReward} 進化能量${skillMsg}，拾取【${lootItem.name}】。`, true);
+  pushLog(`戰鬥勝出！獲得經驗值 +${enemy.expReward}、進化能量 +${enemy.evoEnergyReward}${skillMsg}，並獲得【${lootItem.name}】！`, "good");
+  gainExp(enemy.expReward);
+  checkEvolutionTrigger();
+  AUTO_SAVE.write(state, true);
+  renderAll();
+}
+
+function enemyTurn() {
+  if (!activeBattle) return;
+  const { def } = getPlayerStats();
+  const useSkill = Math.random() < 0.35;
+  const rawDmg = useSkill ? Math.round(activeBattle.atk * 1.35) : activeBattle.atk;
+  const dmg = Math.max(4, rawDmg - Math.floor(def * 0.45));
+  state.hp = Math.max(0, state.hp - dmg);
+
+  if (state.hp <= 0) {
+    state.hp = Math.max(20, Math.floor(state.maxHp * 0.4));
+    const fledName = activeBattle.name;
+    activeBattle = null;
+    pushLog(`不敵【${fledName}】的攻勢，重傷脫離戰場並恢復至 40% 血量。`, "warn");
+  } else {
+    pushLog(`敵方回合：【${activeBattle.name}】施展${useSkill ? `【${activeBattle.skill}】` : "猛撲"}，造成 ${dmg} 點傷害！`);
+  }
+}
+
+function battleAction(type) {
+  if (!activeBattle) return;
+  const { atk } = getPlayerStats();
+
+  if (type === "ESCAPE") {
+    if (Math.random() < 0.65) {
+      setStory(`${getCurrentMonster().name}趁隙躍入草叢，成功甩開【${activeBattle.name}】的追擊。`, true);
+      pushLog(`成功從【${activeBattle.name}】面前撤退。`);
+      activeBattle = null;
+    } else {
+      pushLog("撤退失敗！敵方趁機發動追擊！", "warn");
+      enemyTurn();
+    }
+    AUTO_SAVE.write(state);
+    renderAll();
+    return;
+  }
+
+  if (type === "DEFEND") {
+    state.mp = Math.min(state.maxMp, state.mp + 10);
+    state.hp = Math.min(state.maxHp, state.hp + 12);
+    pushLog("採取蓄力防禦姿態，回復 12 血量與 10 魔力。");
+    enemyTurn();
+    AUTO_SAVE.write(state);
+    renderAll();
+    return;
+  }
+
+  let dmg = 0;
+  if (type === "SKILL") {
+    if (state.mp < 15) {
+      pushLog("魔力不足 15，無法施放技能！", "warn");
+      renderAll();
+      return;
+    }
+    state.mp -= 15;
+    const chosenSkill = state.skills[Math.floor(Math.random() * state.skills.length)] || "元素衝擊";
+    dmg = Math.max(10, Math.round(atk * 1.55) - Math.floor(activeBattle.def * 0.3));
+    activeBattle.hp = Math.max(0, activeBattle.hp - dmg);
+    pushLog(`我方回合：施放【${chosenSkill}】對【${activeBattle.name}】造成 ${dmg} 點暴擊傷害！`, "good");
+  } else {
+    dmg = Math.max(6, atk - Math.floor(activeBattle.def * 0.4));
+    activeBattle.hp = Math.max(0, activeBattle.hp - dmg);
+    pushLog(`我方回合：普通攻擊對【${activeBattle.name}】造成 ${dmg} 點傷害。`);
+  }
+
+  if (activeBattle.hp <= 0) {
+    resolveBattleVictory(activeBattle);
+    return;
+  }
+
+  enemyTurn();
+  AUTO_SAVE.write(state);
+  renderAll();
+}
+
+const TRAIN_DIRECTIONS = [
+  { id: "魔力上限", label: "🔷 魔力培訓" },
+  { id: "血量上限", label: "❤️ 體魄培訓" },
+  { id: "攻擊力", label: "⚔️ 鋒芒培訓" },
+  { id: "防禦力", label: "🛡️ 鐵壁培訓" }
+];
+
+let trainSelectOpen = false;
+
+function doTrain() {
+  if (activeBattle || activeEncounter) {
+    pushLog("目前正在事件或戰鬥中，請先完成當前行動！", "warn");
+    renderAll();
+    return;
+  }
+  if (state.stamina < STAMINA_COST) {
+    pushLog(`體力不足（需要 ${STAMINA_COST} 體力，目前 ${state.stamina}/${STAMINA_MAX}；每 1 分鐘自動回復 1 點）。`, "warn");
+    renderAll();
+    return;
+  }
+  trainSelectOpen = !trainSelectOpen;
+  if (trainSelectOpen) {
+    bagOpen = false;
+    abilityOpen = false;
+  }
+  renderAll();
+}
+
+function executeTrainDirection(picked) {
+  if (activeBattle || activeEncounter) {
+    trainSelectOpen = false;
+    renderAll();
+    return;
+  }
+  if (!consumeStamina(STAMINA_COST)) {
+    trainSelectOpen = false;
+    renderAll();
+    return;
+  }
+
+  const cur = getCurrentMonster();
+  const trainExp = 180 + state.level * 12;
+  if (picked === "魔力上限") { state.maxMp += 12; state.mp = state.maxMp; }
+  if (picked === "血量上限") { state.maxHp += 22; state.hp = state.maxHp; }
+  if (picked === "攻擊力") { state.atkBonus += 4; }
+  if (picked === "防禦力") { state.defBonus += 4; }
+
+  trainSelectOpen = false;
+  setStory(STORY_ENGINE.train(cur, picked), true);
+  pushLog(`訓練：培訓【${picked}】，獲得經驗值 +${trainExp}（無進化能量）。`);
+  gainExp(trainExp);
+  AUTO_SAVE.write(state);
+  renderAll();
+}
+
+function consumeBagItem(key) {
+  const count = state.bag[key] || 0;
+  const item = ITEM_CATALOG[key];
+  if (!item || count <= 0) return;
+
+  const cur = getCurrentMonster();
+  state.bag[key] = count - 1;
+  state.hp = Math.min(state.maxHp, state.hp + (item.hpHeal || 0));
+  state.mp = Math.min(state.maxMp, state.mp + (item.mpHeal || 0));
+
+  if (item.type === "FOOD") {
+    const prevSt = state.stamina;
+    state.stamina = Math.min(STAMINA_MAX, state.stamina + (item.staminaHeal || 0));
+    state.tempBuff = {
+      atk: item.tempAtk || 0,
+      def: item.tempDef || 0,
+      expiresAt: Date.now() + BUFF_DURATION_MS
+    };
+    const gainSt = state.stamina - prevSt;
+    setStory(STORY_ENGINE.eat(cur, item), true);
+    pushLog(`食用【${item.name}】：回復體力 +${gainSt}（${state.stamina}/${STAMINA_MAX}），30分鐘內暫時攻擊+${item.tempAtk}、防禦+${item.tempDef}（無進化能量）。`, "good");
+    AUTO_SAVE.write(state);
+    renderAll();
+    return;
+  }
+
+  const gains = [];
+  if (Math.random() < (item.evoChance || 0)) {
+    const eGain = Math.floor(Math.random() * ((item.evoGainMax || 4) - (item.evoGainMin || 1) + 1)) + (item.evoGainMin || 1);
+    state.evoEnergy += eGain;
+    if (item.attrTag === "聖光") state.devourStats.holy += eGain;
+    else if (item.attrTag === "異變") state.devourStats.mut += eGain;
+    else if (item.attrTag === "深淵") state.devourStats.abyss += eGain;
+    gains.push(`進化能量+${eGain}`);
+  }
+  if (Math.random() < (item.statChance || 0)) {
+    state.atkBonus += (item.atkGain || 0);
+    state.defBonus += (item.defGain || 0);
+    gains.push(`能力(攻+${item.atkGain}/防+${item.defGain})`);
+  }
+  if (item.attrOverride && Math.random() < 0.35) {
+    state.customAttr = item.attrOverride;
+    gains.push(`屬性【${item.attrOverride}】`);
+  }
+  if (item.bloodlineOverride && Math.random() < 0.35) {
+    state.customBloodline = item.bloodlineOverride;
+    gains.push(`血脈【${item.bloodlineOverride}】`);
+  }
+  if (item.skillPool && Math.random() < (item.skillChance || 0)) {
+    const candidate = item.skillPool[Math.floor(Math.random() * item.skillPool.length)];
+    if (learnSkill(candidate)) {
+      gains.push(`技能【${candidate}】`);
+    }
+  }
+
+  const gainText = gains.length ? gains.join("、") : "僅恢復些許氣息";
+  setStory(STORY_ENGINE.eat(cur, item), true);
+  pushLog(`吞食【${item.name}】：${gainText}！`, "good");
+  checkEvolutionTrigger();
+  AUTO_SAVE.write(state);
+  renderAll();
+}
+
+function toggleBag() {
+  bagOpen = !bagOpen;
+  if (bagOpen) abilityOpen = false;
+  renderAll();
+}
+
+function toggleAbility() {
+  abilityOpen = !abilityOpen;
+  if (abilityOpen) bagOpen = false;
+  renderAll();
+}
+
+function renderStageStats() {
+  const grid = document.getElementById("stageStatsGrid");
+  let html = "";
+  for (let s = 0; s <= 10; s++) {
+    const sName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[s]) || `第${s}階`;
+    html += `<div>第${s}階・${sName}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function renderAll() {
+  const { m, atk, def } = getPlayerStats();
+  const onStars = "★".repeat(m.stars);
+  const offStars = "☆".repeat(Math.max(0, 8 - m.stars));
+
+  document.getElementById("infoSpecies").textContent = `${m.name} (Lv.${state.level})`;
+  document.getElementById("infoStage").textContent = m.stageName;
+  document.getElementById("infoRarity").innerHTML = `<span class="star-on">${onStars}</span><span class="star-off">${offStars}</span> (${m.rarityText})`;
+  document.getElementById("infoAttr").textContent = getDisplayAttr(m);
+  document.getElementById("infoBloodline").textContent = getDisplayBloodline(m);
+  const nextEvoStage = getTargetEvolutionStage();
+  const reqEvoLv = EVOLUTION_REQUIRED_LEVELS[nextEvoStage] || 5;
+  const lvMet = state.level >= reqEvoLv;
+  document.getElementById("infoEvoEnergy").textContent = `${state.evoEnergy} / ${state.evoThreshold}`;
+  const reqLvEl = document.getElementById("infoEvoReqLv");
+  if (reqLvEl) {
+    reqLvEl.textContent = `第 ${nextEvoStage} 階需達 Lv.${reqEvoLv} 以上（目前 Lv.${state.level}${lvMet ? "・已達標" : "・未達標"}）`;
+    reqLvEl.style.color = lvMet ? "var(--ok)" : "var(--warn)";
+  }
+  document.getElementById("infoZone").textContent = m.zone;
+  document.getElementById("infoIntro").textContent = m.intro;
+  document.getElementById("infoBg").textContent = m.bg;
+  document.getElementById("storySceneText").textContent = state.currentStory || m.bg;
+
+  document.getElementById("txtHp").textContent = `${state.hp} / ${state.maxHp}`;
+  document.getElementById("barHp").style.width = `${Math.min(100, Math.round((state.hp / state.maxHp) * 100))}%`;
+
+  document.getElementById("txtMp").textContent = `${state.mp} / ${state.maxMp}`;
+  document.getElementById("barMp").style.width = `${Math.min(100, Math.round((state.mp / state.maxMp) * 100))}%`;
+
+  document.getElementById("txtStamina").textContent = `${state.stamina} / ${STAMINA_MAX}`;
+  document.getElementById("barStamina").style.width = `${Math.min(100, Math.round((state.stamina / STAMINA_MAX) * 100))}%`;
+
+  document.getElementById("txtExp").textContent = `${state.exp} / ${state.nextExp}`;
+  document.getElementById("barExp").style.width = `${Math.min(100, Math.round((state.exp / state.nextExp) * 100))}%`;
+
+  document.getElementById("continueTitle").textContent = `冒險中：${m.name}（Lv.${state.level}・${m.stageName}）`;
+  document.getElementById("continueDesc").textContent = state.currentStory || m.bg;
+
+  const totalItems = Object.values(state.bag).reduce((a, b) => a + b, 0);
+  document.getElementById("bagSubText").textContent = `目前持有 ${totalItems} 件道具 (食用食物或吞食寶物獲取進化能量與技能)`;
+
+  const encBox = document.getElementById("encounterBox");
+  const encChoices = document.getElementById("encounterChoices");
+  if (activeEncounter) {
+    encBox.style.display = "block";
+    document.getElementById("encounterTitle").textContent = activeEncounter.title;
+    document.getElementById("encounterDesc").textContent = activeEncounter.desc;
+    document.getElementById("encounterRoleHint").textContent = activeEncounter.roleHint;
+    encChoices.innerHTML = "";
+    for (const ch of activeEncounter.choices) {
+      const btn = document.createElement("button");
+      btn.className = "choice-item-btn";
+      btn.textContent = ch.label;
+      btn.onclick = () => selectEncounterChoice(ch.id);
+      encChoices.appendChild(btn);
+    }
+  } else {
+    encBox.style.display = "none";
+    encChoices.innerHTML = "";
+  }
+
+  const bBox = document.getElementById("battleBox");
+  if (activeBattle) {
+    bBox.style.display = "block";
+    document.getElementById("enemyInfoCard").innerHTML = `
+      <div><strong>敵對魔物：${activeBattle.name}</strong>（Lv.${activeBattle.level}）</div>
+      <div>屬性：${activeBattle.attr} ｜ 持有技能：【${activeBattle.skill}】</div>
+      <div>敵方血量：<strong>${activeBattle.hp} / ${activeBattle.maxHp}</strong> ｜ 攻擊：${activeBattle.atk} ｜ 防禦：${activeBattle.def}</div>
+      <div style="color:var(--warn);margin-top:2px;">勝出吞噬預計獲得：+${activeBattle.evoEnergyReward} 進化能量與隨機戰利品</div>
+    `;
+  } else {
+    bBox.style.display = "none";
+  }
+
+  const trBox = document.getElementById("trainChoiceBox");
+  const trList = document.getElementById("trainChoiceList");
+  if (!trainSelectOpen || activeBattle || activeEncounter) {
+    trBox.style.display = "none";
+    trList.innerHTML = "";
+  } else {
+    trBox.style.display = "block";
+    trList.innerHTML = "";
+    for (const td of TRAIN_DIRECTIONS) {
+      const btn = document.createElement("button");
+      btn.className = "choice-item-btn";
+      btn.textContent = td.label;
+      btn.onclick = () => executeTrainDirection(td.id);
+      trList.appendChild(btn);
+    }
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "choice-item-btn";
+    cancelBtn.textContent = "↩️ 取消本次訓練選擇";
+    cancelBtn.onclick = () => { trainSelectOpen = false; renderAll(); };
+    trList.appendChild(cancelBtn);
+  }
+
+  const chBox = document.getElementById("choiceBox");
+  const chList = document.getElementById("choiceList");
+  if (!evoChoices.length) {
+    chBox.style.display = "none";
+    chList.innerHTML = "";
+  } else {
+    chBox.style.display = "block";
+    document.getElementById("choiceTitle").textContent = `⚡ 進化能量已滿 (${state.evoEnergy}/${state.evoThreshold})，請選擇進化方向：`;
+    chList.innerHTML = "";
+    for (const c of evoChoices) {
+      const btn = document.createElement("button");
+      btn.className = "choice-item-btn";
+      btn.textContent = `${c.name}（${c.categoryLabel}｜屬性：${c.attr}）`;
+      btn.onclick = () => applyEvolutionChoice(c.id);
+      chList.appendChild(btn);
+    }
+  }
+
+  const abBox = document.getElementById("abilityBox");
+  abBox.style.display = abilityOpen ? "block" : "none";
+  if (abilityOpen) {
+    document.getElementById("abilityContent").innerHTML = `
+      <div>當前種族：${m.name}（${m.stageName}）</div>
+      <div>當前等級：Lv.${state.level}（下一階需 Lv.${reqEvoLv} 以上）</div>
+      <div>攻擊力：${atk} ｜ 防禦力：${def}${getActiveTempBuff().remainingMs > 0 ? `（含30分鐘食物增益 +${getActiveTempBuff().atk}攻/+${getActiveTempBuff().def}防，剩餘 ${Math.ceil(getActiveTempBuff().remainingMs / 60000)} 分鐘）` : ""}</div>
+      <div>吞噬傾向：聖光 ${state.devourStats.holy} ／ 異變 ${state.devourStats.mut} ／ 深淵 ${state.devourStats.abyss}</div>
+      <div style="margin-top:4px;color:var(--warn);">已習得技能（${state.skills.length}）：${state.skills.join("、")}</div>
+    `;
+  }
+
+  const bgBox = document.getElementById("bagBox");
+  bgBox.style.display = bagOpen ? "block" : "none";
+  if (bagOpen) {
+    const entries = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0);
+    if (!entries.length) {
+      document.getElementById("bagContent").innerHTML = `<div style="color:var(--muted);">背包目前為空，請透過「探索」或「冒險」獲取食物與寶物。</div>`;
+    } else {
+      document.getElementById("bagContent").innerHTML = entries.map(k => {
+        const it = ITEM_CATALOG[k];
+        const qty = state.bag[k];
+        return `
+          <div class="bag-item">
+            <div>
+              <div><strong>${it.name}</strong> x${qty} <span style="color:var(--warn);font-size:0.76rem;">[${it.rarity}]</span></div>
+              <div style="color:var(--muted);font-size:0.77rem;">${it.desc}</div>
+            </div>
+            <button class="mini-btn" onclick="consumeBagItem('${k}')">${it.type === "FOOD" ? "食用" : "吞食"}</button>
+          </div>
+        `;
+      }).join("");
+    }
+  }
+
+  const logStack = document.getElementById("logStack");
+  logStack.innerHTML = "";
+  for (const item of state.logs) {
+    const div = document.createElement("div");
+    div.className = `log-pill ${item.cls || ""}`;
+    div.textContent = item.text;
+    logStack.appendChild(div);
+  }
+
+  const dexPanelEl = document.getElementById("dexPanel");
+  if (dexPanelEl) {
+    dexPanelEl.style.display = dexOpen ? "block" : "none";
+  }
+  if (dexOpen) {
+    renderDex();
+  }
+}
+
+let inspectedDexId = null;
+
+function renderDexDetailPanel() {
+  const box = document.getElementById("dexDetailBox");
+  const content = document.getElementById("dexDetailContent");
+  if (!box || !content) return;
+  if (!inspectedDexId || !state.unlockedIds.includes(inspectedDexId)) {
+    box.style.display = "none";
+    content.innerHTML = "";
+    return;
+  }
+  const target = MONSTER_DEX.byId.get(inspectedDexId);
+  if (!target) {
+    box.style.display = "none";
+    content.innerHTML = "";
+    return;
+  }
+  box.style.display = "block";
+  content.innerHTML = `
+    <div><strong>#${String(target.id).padStart(4, "0")} ${target.name}</strong></div>
+    <div>階段：${target.categoryLabel}</div>
+    <div>稀有度：${target.rarityText}</div>
+    <div>屬性：${target.attr} ｜ 血脈：${target.bloodline}</div>
+    <div>出沒／棲息區域：${target.zone} ｜ 天賦技能：【${target.innateSkill}】</div>
+    <div>基礎能力：攻擊 ${target.atk} ／ 防禦 ${target.def}</div>
+    <div style="margin-top:4px;color:#c8d4e8;">介紹：${target.intro}</div>
+    <div style="color:#c8d4e8;">背景：${target.bg}</div>
+  `;
+}
+
+function renderDex() {
+  const q = document.getElementById("dexSearch").value.trim().toLowerCase();
+  const stageFilter = document.getElementById("dexStage").value;
+  const unlockedSet = new Set(state.unlockedIds);
+
+  const filtered = MONSTER_DEX.list.filter(m => {
+    if (!unlockedSet.has(m.id)) return false;
+    if (stageFilter !== "ALL" && String(m.stage) !== stageFilter) return false;
+    if (q) {
+      const id4 = String(m.id).padStart(4, "0");
+      if (!id4.includes(q) && !String(m.id).includes(q) && !m.name.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / DEX_PAGE_SIZE));
+  if (dexPage > totalPages) dexPage = totalPages;
+  const start = (dexPage - 1) * DEX_PAGE_SIZE;
+  const rows = filtered.slice(start, start + DEX_PAGE_SIZE);
+
+  const listEl = document.getElementById("dexList");
+  listEl.innerHTML = "";
+  for (const m of rows) {
+    const isInspected = inspectedDexId === m.id;
+    const div = document.createElement("div");
+    div.className = `dex-row ${isInspected ? "selected" : ""}`;
+    div.innerHTML = `
+      <span>#${String(m.id).padStart(4, "0")} ${m.name}</span>
+      <span style="color:var(--muted);font-size:0.76rem;">${m.categoryLabel}</span>
+    `;
+    div.onclick = () => {
+      inspectedDexId = m.id;
+      renderDexDetailPanel();
+      renderDex();
+    };
+    listEl.appendChild(div);
+  }
+
+  renderDexDetailPanel();
+  document.getElementById("dexPageLabel").textContent = `第 ${dexPage} / ${totalPages} 頁`;
+}
+
+function checkStaminaTimer() {
+  const res = AUTO_SAVE.applyOfflineStaminaRegen(state);
+  if (res.recovered > 0) {
+    state.lastTickAt = Date.now();
+    AUTO_SAVE.write(state);
+    renderAll();
+  }
+}
+
+setInterval(checkStaminaTimer, 10000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) checkStaminaTimer();
+});
+
+document.getElementById("cmdAdventure").onclick = doAdventure;
+document.getElementById("cmdExplore").onclick = doExplore;
+document.getElementById("cmdTrain").onclick = doTrain;
+document.getElementById("cmdBag").onclick = toggleBag;
+document.getElementById("btnCloseBag").onclick = toggleBag;
+document.getElementById("btnToggleDex").onclick = () => {
+  dexOpen = !dexOpen;
+  if (dexOpen) {
+    abilityOpen = false;
+    bagOpen = false;
+  } else {
+    inspectedDexId = null;
+  }
+  renderAll();
+};
+document.getElementById("btnCloseDexPanel").onclick = () => {
+  dexOpen = false;
+  inspectedDexId = null;
+  renderAll();
+};
+document.getElementById("btnAbility").onclick = toggleAbility;
+document.getElementById("btnCloseAbility").onclick = toggleAbility;
+
+document.getElementById("btnBattleAttack").onclick = () => battleAction("ATTACK");
+document.getElementById("btnBattleSkill").onclick = () => battleAction("SKILL");
+document.getElementById("btnBattleDefend").onclick = () => battleAction("DEFEND");
+document.getElementById("btnBattleEscape").onclick = () => battleAction("ESCAPE");
+
+document.getElementById("btnDeleteChar").onclick = () => {
+  if (confirm("確定要刪除目前角色存檔並隨機轉生為新的初級魔物嗎？")) {
+    state = AUTO_SAVE.newCharacterState();
+    activeBattle = null;
+    activeEncounter = null;
+    evoChoices = [];
+    AUTO_SAVE.write(state, true);
+    renderAll();
+  }
+};
+
+document.getElementById("prevDexPage").onclick = () => {
+  if (dexPage > 1) { dexPage--; renderDex(); }
+};
+document.getElementById("btnCloseDexDetail").onclick = () => {
+  inspectedDexId = null;
+  renderDexDetailPanel();
+  renderDex();
+};
+
+document.getElementById("nextDexPage").onclick = () => {
+  const q = document.getElementById("dexSearch").value.trim().toLowerCase();
+  const stageFilter = document.getElementById("dexStage").value;
+  const unlockedSet = new Set(state.unlockedIds);
+  const count = MONSTER_DEX.list.filter(m => unlockedSet.has(m.id) && (stageFilter === "ALL" || String(m.stage) === stageFilter) && (!q || m.name.toLowerCase().includes(q) || String(m.id).includes(q))).length;
+  const maxP = Math.max(1, Math.ceil(count / DEX_PAGE_SIZE));
+  if (dexPage < maxP) { dexPage++; renderDex(); }
+};
+
+document.getElementById("dexSearch").oninput = () => { dexPage = 1; renderDex(); };
+document.getElementById("dexStage").onchange = () => { dexPage = 1; renderDex(); };
+
+AUTO_SAVE.write(state);
+renderAll();
+</script>
+</body>
+</html>
 
