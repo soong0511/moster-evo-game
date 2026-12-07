@@ -531,18 +531,18 @@
       <div class="dex-controls">
         <input type="text" id="dexSearch" placeholder="搜尋已接觸魔獸名稱或編號..." />
         <select id="dexStage">
-          <option value="ALL">全部階段（第0階～第10階）</option>
-          <option value="0">第0階：初生幼獸期</option>
-          <option value="1">第1階：覺醒異化期</option>
-          <option value="2">第2階：獵食蛻變期</option>
-          <option value="3">第3階：狂潮升華期</option>
-          <option value="4">第4階：裂界躍遷期</option>
-          <option value="5">第5階：霸主凝魄期</option>
-          <option value="6">第6階：天災聖域期</option>
-          <option value="7">第7階：星曜破限期</option>
-          <option value="8">第8階：太虛歸元期</option>
-          <option value="9">第9階：皇極終焉期</option>
-          <option value="10">第10階：萬象神格期</option>
+          <option value="ALL">全部階段</option>
+          <option value="0">初生幼獸期</option>
+          <option value="1">覺醒異化期</option>
+          <option value="2">獵食蛻變期</option>
+          <option value="3">狂潮升華期</option>
+          <option value="4">裂界躍遷期</option>
+          <option value="5">霸主凝魄期</option>
+          <option value="6">天災聖域期</option>
+          <option value="7">星曜破限期</option>
+          <option value="8">太虛歸元期</option>
+          <option value="9">皇極終焉期</option>
+          <option value="10">萬象神格期</option>
         </select>
       </div>
 
@@ -620,7 +620,7 @@
 
   <!-- 基本出動指令 -->
   <div class="card">
-    <div class="title-row">🎮 基本出動指令 (每次消耗 15 體力)</div>
+    <div class="title-row">🎮 基本出動指令 (每次消耗 5 體力)</div>
     <div class="cmd-list" id="cmdListBox">
       <button class="cmd-btn cmd-adv" id="cmdAdventure">
         <div class="cmd-name">🧭 冒險</div>
@@ -658,7 +658,7 @@
 
     <!-- 訓練方向選擇面板 -->
     <div class="choice-box" id="trainChoiceBox" style="border-color:var(--ok);">
-      <div class="choice-title" style="color:var(--ok);">💪 請選擇本次訓練培訓方向（消耗 5% 體力，獲得 +55 EXP，不會觸發進化）：</div>
+      <div class="choice-title" style="color:var(--ok);">💪 請選擇本次訓練培訓方向（每次消耗 5 體力，獲得 +180 以上 EXP，不會觸發進化）：</div>
       <div id="trainChoiceList"></div>
     </div>
 
@@ -733,7 +733,7 @@ const MONSTER_DEX = (() => {
     10: "萬象神格期"
   };
 
-  // 第0階為150種初級魔物；第1~9階大幅擴充且每階種類嚴格多於前一階；第10階維持525種
+  // 為150種初級魔物；各進化階段大幅擴充且每階種類嚴格多於前一階；維持525種
   const STAGE_TARGET_COUNTS = {
     0: 150,
     1: 240,
@@ -784,22 +784,22 @@ const MONSTER_DEX = (() => {
       stage: 0,
       stageName: STAGE_NAMES[0],
       path: "BASE",
-      categoryLabel: `第0階・${STAGE_NAMES[0]}`,
+      categoryLabel: `${STAGE_NAMES[0]}`,
       name: roots[i],
       stars,
-      rarityText: `${stars}星・第0階 ${STAGE_NAMES[0]}`,
+      rarityText: `${stars}星・${STAGE_NAMES[0]}`,
       attr,
       bloodline: `荒野原生・${attr}微弱血統`,
       zone,
       innateSkill: `${attr}${baseSkills[i % baseSkills.length]}`,
-      intro: `體型嬌小的第0階【${STAGE_NAMES[0]}】魔物「${roots[i]}」，具備${attr}屬性的原始本能，可經由 10 個進化階段邁向${STAGE_NAMES[10]}。`,
-      bg: `轉生於「${zone}」的${roots[i]}，正踏上從第0階「${STAGE_NAMES[0]}」一路進化至第10階「${STAGE_NAMES[10]}」的旅程。`,
+      intro: `體型嬌小的魔物「${roots[i]}」，具備${attr}屬性的原始本能，可經由 10 個進化階段邁向${STAGE_NAMES[10]}。`,
+      bg: `轉生於「${zone}」的${roots[i]}，正踏上從一路進化至的旅程。`,
       atk: 16 + (i % 8) * 2,
       def: 12 + (i % 6) * 2
     });
   }
 
-  // 第 1 階 ~ 第 10 階：每上升一個進化階段，種類數量嚴格多於前一階（第1~9階大量擴充），且每種魔獸皆有獨立名稱
+  // 第 1 階 ~ 第 10 階：每上升一個進化階段，種類數量嚴格多於前一階（各進化階段大量擴充），且每種魔獸皆有獨立名稱
   for (let s = 1; s <= 10; s++) {
     const targetCount = STAGE_TARGET_COUNTS[s];
     const stageName = STAGE_NAMES[s];
@@ -825,7 +825,7 @@ const MONSTER_DEX = (() => {
       usedNames.add(candidateName);
 
       const stars = s === 10 ? 8 : Math.min(7, 2 + Math.floor((s + 1) / 2));
-      const categoryLabel = `第${s}階・${stageName}（${prof.tag}）`;
+      const categoryLabel = `${stageName}（${prof.tag}）`;
 
       list.push({
         id: id++,
@@ -836,13 +836,13 @@ const MONSTER_DEX = (() => {
         categoryLabel,
         name: candidateName,
         stars,
-        rarityText: s === 10 ? `8星・第10階 ${stageName}（${prof.tag}）` : `${stars}星・第${s}階 ${stageName}`,
+        rarityText: s === 10 ? `8星・${stageName}（${prof.tag}）` : `${stars}星・${stageName}`,
         attr: prof.attr,
-        bloodline: `第${s}階【${stageName}】・${prof.attr}血脈`,
+        bloodline: `${prof.attr}血脈`,
         zone: prof.zone,
         innateSkill: prof.skill,
-        intro: `由初級魔物「${roots[rootIdx]}」演進至「第${s}階・${stageName}」的${candidateName}，擁有${prof.attr}之力。`,
-        bg: `於「${prof.zone}」展現第${s}階【${stageName}】威能的${candidateName}，見證了吞噬與進化的蛻變。`,
+        intro: `由初級魔物「${roots[rootIdx]}」演進至「${stageName}」的${candidateName}，擁有${prof.attr}之力。`,
+        bg: `於「${prof.zone}」展現威能的${candidateName}，見證了吞噬與進化的蛻變。`,
         atk: prof.atkBase + s * 22 + variantRound * 6,
         def: prof.defBase + s * 18 + variantRound * 5
       });
@@ -915,7 +915,7 @@ const STORY_ENGINE = (() => {
  */
 const BUFF_DURATION_MS = 30 * 60 * 1000; // 30分鐘
 const STAMINA_MAX = 300;
-const STAMINA_COST = 15;
+const STAMINA_COST = 5;
 
 const ITEM_CATALOG = {
   wildBerry: {
@@ -1251,7 +1251,7 @@ function createRandomEncounter() {
     return {
       type,
       title: "🏛️ 奇遇：古蹟傳承（出現機率 5%）",
-      desc: `${cur.name}在「${cur.zoneName}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性、血脈或技能。`,
+      desc: `${cur.name}在「${cur.zone}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性、血脈或技能。`,
       roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
       choices: [
         {
@@ -1321,7 +1321,7 @@ function createRandomEncounter() {
   return {
     type: "SPRING_BAPTISM",
     title: "💧 奇遇：靈泉洗禮（出現機率 5%）",
-    desc: `${cur.name}在「${cur.zoneName}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性、血脈或技能。`,
+    desc: `${cur.name}在「${cur.zone}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性、血脈或技能。`,
     roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
     choices: [
       {
@@ -1478,7 +1478,7 @@ function buildThreeEvolutionDirections() {
   const cur = getCurrentMonster();
   const r = cur.rootIndex;
   const nextStage = Math.min(10, Math.max(1, (cur.stage || 0) + 1));
-  const stageName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[nextStage]) || `第${nextStage}階`;
+  const stageName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[nextStage]) || "";
   const d = state.devourStats;
 
   if (nextStage === 10) {
@@ -1492,7 +1492,7 @@ function buildThreeEvolutionDirections() {
         : [candidates[0], candidates[1], candidates[2]];
 
     return {
-      dominantLabel: `第10階・${stageName}`,
+      dominantLabel: `${stageName}`,
       options: ordered.filter(Boolean).slice(0, 3)
     };
   }
@@ -1503,16 +1503,16 @@ function buildThreeEvolutionDirections() {
   const demon = stagePool.find(m => m.path === "DEMON") || stagePool[2] || stagePool[0];
 
   let ordered = [evo, mut, demon];
-  let dominantLabel = `第${nextStage}階・${stageName}`;
+  let dominantLabel = `${stageName}`;
   if (d.abyss >= d.holy && d.abyss >= d.mut && d.abyss > 0) {
     ordered = [demon, mut, evo];
-    dominantLabel = `第${nextStage}階・${stageName}（魔化傾向）`;
+    dominantLabel = `${stageName}（魔化傾向）`;
   } else if (d.mut >= d.holy && d.mut > 0) {
     ordered = [mut, evo, demon];
-    dominantLabel = `第${nextStage}階・${stageName}（畸變傾向）`;
+    dominantLabel = `${stageName}（畸變傾向）`;
   } else if (d.holy > 0) {
     ordered = [evo, mut, demon];
-    dominantLabel = `第${nextStage}階・${stageName}（聖靈傾向）`;
+    dominantLabel = `${stageName}（聖靈傾向）`;
   }
 
   return {
@@ -1552,7 +1552,7 @@ function checkEvolutionTrigger(notifyIfLvShort = false) {
     if (state.level < reqLv) {
       if (evoChoices.length === 0 && notifyIfLvShort) {
         pushLog(
-          `進化能量已達 ${state.evoEnergy}/${state.evoThreshold}，但進入【第 ${nextStage} 進化階段】需達 Lv.${reqLv} 以上（目前 Lv.${state.level}，還差 ${reqLv - state.level} 級）。`,
+          `進化能量已達 ${state.evoEnergy}/${state.evoThreshold}，但進入【下一進化階段】需達 Lv.${reqLv} 以上（目前 Lv.${state.level}，還差 ${reqLv - state.level} 級）。`,
           "warn"
         );
       }
@@ -1633,6 +1633,7 @@ function doExplore() {
     return;
   }
   if (!consumeStamina(STAMINA_COST)) return;
+  trainSelectOpen = false;
 
   const cur = getCurrentMonster();
   const roll = Math.random();
@@ -1724,6 +1725,7 @@ function doAdventure() {
     return;
   }
   if (!consumeStamina(STAMINA_COST)) return;
+  trainSelectOpen = false;
 
   const cur = getCurrentMonster();
 
@@ -1973,22 +1975,29 @@ function consumeBagItem(key) {
 
 function toggleBag() {
   bagOpen = !bagOpen;
-  if (bagOpen) abilityOpen = false;
+  if (bagOpen) {
+    abilityOpen = false;
+    trainSelectOpen = false;
+  }
   renderAll();
 }
 
 function toggleAbility() {
   abilityOpen = !abilityOpen;
-  if (abilityOpen) bagOpen = false;
+  if (abilityOpen) {
+    bagOpen = false;
+    trainSelectOpen = false;
+  }
   renderAll();
 }
 
 function renderStageStats() {
   const grid = document.getElementById("stageStatsGrid");
+  if (!grid) return;
   let html = "";
   for (let s = 0; s <= 10; s++) {
-    const sName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[s]) || `第${s}階`;
-    html += `<div>第${s}階・${sName}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
+    const sName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[s]) || "";
+    html += `<div>${sName}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
   }
   grid.innerHTML = html;
 }
@@ -2009,7 +2018,7 @@ function renderAll() {
   document.getElementById("infoEvoEnergy").textContent = `${state.evoEnergy} / ${state.evoThreshold}`;
   const reqLvEl = document.getElementById("infoEvoReqLv");
   if (reqLvEl) {
-    reqLvEl.textContent = `第 ${nextEvoStage} 階需達 Lv.${reqEvoLv} 以上（目前 Lv.${state.level}${lvMet ? "・已達標" : "・未達標"}）`;
+    reqLvEl.textContent = `需達 Lv.${reqEvoLv} 以上（目前 Lv.${state.level}${lvMet ? "・已達標" : "・未達標"}）`;
     reqLvEl.style.color = lvMet ? "var(--ok)" : "var(--warn)";
   }
   document.getElementById("infoZone").textContent = m.zone;
@@ -2033,7 +2042,8 @@ function renderAll() {
   document.getElementById("continueDesc").textContent = state.currentStory || m.bg;
 
   const totalItems = Object.values(state.bag).reduce((a, b) => a + b, 0);
-  document.getElementById("bagSubText").textContent = `目前持有 ${totalItems} 件道具 (食用食物或吞食寶物獲取進化能量與技能)`;
+  const bagSubEl = document.getElementById("bagSubText");
+  if (bagSubEl) bagSubEl.textContent = `目前持有 ${totalItems} 件道具 (食用食物或吞食寶物獲取進化能量與技能)`;
 
   const encBox = document.getElementById("encounterBox");
   const encChoices = document.getElementById("encounterChoices");
@@ -2281,6 +2291,11 @@ document.getElementById("btnDeleteChar").onclick = () => {
     activeBattle = null;
     activeEncounter = null;
     evoChoices = [];
+    trainSelectOpen = false;
+    bagOpen = false;
+    abilityOpen = false;
+    dexOpen = false;
+    inspectedDexId = null;
     AUTO_SAVE.write(state, true);
     renderAll();
   }
@@ -2312,4 +2327,3 @@ renderAll();
 </script>
 </body>
 </html>
-
