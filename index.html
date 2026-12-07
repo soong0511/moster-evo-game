@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>魔物轉生錄：全按鍵純文字 RPG（v15）</title>
+<title>魔物轉生錄：全按鍵純文字 RPG（v21）</title>
 <style>
   :root {
     --bg: #0f131b;
@@ -512,17 +512,59 @@
 </head>
 <body>
 <div class="wrap">
-  <!-- 頂部功能列 -->
+  <!-- 頂部功能列（圖鑑鍵移至上方並與查看個人資訊鍵隔離放置） -->
   <div class="card">
     <div class="title-row">📜 魔物轉生錄：全按鍵純文字 RPG</div>
-    <div class="top-btns">
-      <button class="btn-top" id="btnAbility">📊 查看自身能力</button>
-      <button class="btn-top btn-del" id="btnDeleteChar">🗑️ 刪除角色</button>
+    <div class="top-btns" style="justify-content:space-between;align-items:center;">
+      <button class="btn-top" id="btnToggleDex">📖 圖鑑</button>
+      <div class="top-btns">
+        <button class="btn-top" id="btnAbility">📊 查看個人資訊</button>
+        <button class="btn-top btn-del" id="btnDeleteChar">🗑️ 刪除角色</button>
+      </div>
+    </div>
+
+    <div id="dexPanel" style="display:none; margin-top:10px; background:#121722; border:1px solid var(--border); border-radius:10px; padding:10px;">
+      <div class="panel-head">
+        <span>📚 種族進化圖鑑</span>
+        <button class="mini-btn" id="btnCloseDexPanel">收起</button>
+      </div>
+      <div class="dex-controls">
+        <input type="text" id="dexSearch" placeholder="搜尋已接觸魔獸名稱或編號..." />
+        <select id="dexStage">
+          <option value="ALL">全部階段（第0階～第10階）</option>
+          <option value="0">第0階：初生幼獸期</option>
+          <option value="1">第1階：覺醒異化期</option>
+          <option value="2">第2階：獵食蛻變期</option>
+          <option value="3">第3階：狂潮升華期</option>
+          <option value="4">第4階：裂界躍遷期</option>
+          <option value="5">第5階：霸主凝魄期</option>
+          <option value="6">第6階：天災聖域期</option>
+          <option value="7">第7階：星曜破限期</option>
+          <option value="8">第8階：太虛歸元期</option>
+          <option value="9">第9階：皇極終焉期</option>
+          <option value="10">第10階：萬象神格期</option>
+        </select>
+      </div>
+
+      <div class="panel-box" id="dexDetailBox">
+        <div class="panel-head">
+          <span>魔獸圖鑑資料（僅供查閱，不可切換或變成該魔獸）</span>
+          <button class="mini-btn" id="btnCloseDexDetail">關閉</button>
+        </div>
+        <div id="dexDetailContent"></div>
+      </div>
+
+      <div class="dex-list" id="dexList"></div>
+      <div class="pager">
+        <button class="mini-btn" id="prevDexPage">上一頁</button>
+        <span id="dexPageLabel">第 1 頁</span>
+        <button class="mini-btn" id="nextDexPage">下一頁</button>
+      </div>
     </div>
 
     <div class="panel-box" id="abilityBox">
       <div class="panel-head">
-        <span>自身能力與習得技能明細</span>
+        <span>個人資訊與習得技能明細</span>
         <button class="mini-btn" id="btnCloseAbility">關閉</button>
       </div>
       <div id="abilityContent"></div>
@@ -584,13 +626,13 @@
         <div class="cmd-name">🧭 冒險</div>
         <div class="cmd-sub">消耗5%體力｜遭遇敵對魔物戰鬥，另有 5% 機率觸發奇遇（古蹟傳承／靈泉洗禮）</div>
       </button>
-      <button class="cmd-btn cmd-exp" id="cmdSearch">
-        <div class="cmd-name">🔍 搜索</div>
+      <button class="cmd-btn cmd-exp" id="cmdExplore">
+        <div class="cmd-name">🔍 探索</div>
         <div class="cmd-sub">消耗5%體力｜不獲得經驗值，只尋找食物與屬性寶物存入背包</div>
       </button>
       <button class="cmd-btn" id="cmdTrain">
         <div class="cmd-name">💪 訓練</div>
-        <div class="cmd-sub">消耗5%體力｜鍛鍊基礎能力並提升等級（不會觸發進化）</div>
+        <div class="cmd-sub">消耗5%體力｜自行選擇培訓方向鍛鍊基礎能力並提升等級（不會觸發進化）</div>
       </button>
       <button class="cmd-btn" id="cmdBag">
         <div class="cmd-name">🍖 進食 / 背包</div>
@@ -618,6 +660,12 @@
       </div>
     </div>
 
+    <!-- 訓練方向選擇面板 -->
+    <div class="choice-box" id="trainChoiceBox" style="border-color:var(--ok);">
+      <div class="choice-title" style="color:var(--ok);">💪 請選擇本次訓練培訓方向（消耗 5% 體力，獲得 +55 EXP，不會觸發進化）：</div>
+      <div id="trainChoiceList"></div>
+    </div>
+
     <!-- 三種進化方向選擇 -->
     <div class="choice-box" id="choiceBox">
       <div class="choice-title" id="choiceTitle">⚡ 進化能量已滿！依吞噬屬性提供三種進化方向：</div>
@@ -640,41 +688,7 @@
     <div class="log-stack" id="logStack"></div>
   </div>
 
-  <!-- 進化圖鑑（每種初級魔物10個進化階段，第10階段為神級：神／神獸／魔神／魔神獸） -->
-  <div class="card">
-    <div class="title-row">
-      <span>📚 種族進化圖鑑（共 <span id="dexTotal">0</span> 種・已解鎖 <span id="dexUnlocked">1</span>）</span>
-    </div>
 
-    <div class="stage-stats-box">
-      <div class="stage-stats-title">📊 各階段魔物種類統計（每初級魔物 10 進化階段，含第 10 階段神級）</div>
-      <div class="stage-grid" id="stageStatsGrid"></div>
-    </div>
-
-    <div class="dex-controls">
-      <input type="text" id="dexSearch" placeholder="搜尋種族名稱或編號..." />
-      <select id="dexStage">
-        <option value="ALL">全部階段（初級 + 1~10階）</option>
-        <option value="0">初級魔物（第 0 階）</option>
-        <option value="1">第 1 進化階段</option>
-        <option value="2">第 2 進化階段</option>
-        <option value="3">第 3 進化階段</option>
-        <option value="4">第 4 進化階段</option>
-        <option value="5">第 5 進化階段</option>
-        <option value="6">第 6 進化階段</option>
-        <option value="7">第 7 進化階段</option>
-        <option value="8">第 8 進化階段</option>
-        <option value="9">第 9 進化階段</option>
-        <option value="10">第 10 進化階段・神級（神/神獸/魔神/魔神獸）</option>
-      </select>
-    </div>
-    <div class="dex-list" id="dexList"></div>
-    <div class="pager">
-      <button class="mini-btn" id="prevDexPage">上一頁</button>
-      <span id="dexPageLabel">第 1 頁</span>
-      <button class="mini-btn" id="nextDexPage">下一頁</button>
-    </div>
-  </div>
 </div>
 
 <script>
@@ -709,97 +723,132 @@ const MONSTER_DEX = (() => {
   const zones = ["晨露荒原", "風語丘陵", "泥沼邊境", "碎石古道", "迷霧林緣"];
   const baseSkills = ["爪擊", "啃咬", "元素吐息", "尾鞭", "突襲"];
 
-  const stageDefs = [
-    { stage: 1, path: "EVO", label: "第1進化階段・聖靈", prefix: "聖靈", suffix: "獸", attr: "聖光 / 疾風", stars: 2, skill: "聖光突襲", zone: "星輝林地", atk: 28, def: 20 },
-    { stage: 1, path: "MUT", label: "第1進化階段・畸變", prefix: "畸變", suffix: "獸", attr: "混沌 / 晶化", stars: 2, skill: "晶刺衝擊", zone: "畸變荒野", atk: 31, def: 19 },
-    { stage: 1, path: "DEMON", label: "第1進化階段・魔化", prefix: "暗蝕", suffix: "魔獸", attr: "暗影 / 血焰", stars: 2, skill: "暗影撕裂", zone: "魔氣邊界", atk: 33, def: 21 },
+  const STAGE_NAMES = {
+    0: "初生幼獸期",
+    1: "覺醒異化期",
+    2: "獵食蛻變期",
+    3: "狂潮升華期",
+    4: "裂界躍遷期",
+    5: "霸主凝魄期",
+    6: "天災聖域期",
+    7: "星曜破限期",
+    8: "太虛歸元期",
+    9: "皇極終焉期",
+    10: "萬象神格期"
+  };
 
-    { stage: 2, path: "EVO", label: "第2進化階段・聖靈", prefix: "光翼", suffix: "靈獸", attr: "聖光 / 風行", stars: 3, skill: "光翼斬擊", zone: "晨曦山谷", atk: 42, def: 30 },
-    { stage: 2, path: "MUT", label: "第2進化階段・畸變", prefix: "裂核", suffix: "異獸", attr: "晶化 / 雷鳴", stars: 3, skill: "裂核震波", zone: "裂隙岩地", atk: 45, def: 28 },
-    { stage: 2, path: "DEMON", label: "第2進化階段・魔化", prefix: "血煞", suffix: "魔獸", attr: "血焰 / 幽冥", stars: 3, skill: "血煞狂咬", zone: "血霧古道", atk: 48, def: 31 },
+  // 第0階為150種初級魔物；第1~9階大幅擴充且每階種類嚴格多於前一階；第10階維持525種
+  const STAGE_TARGET_COUNTS = {
+    0: 150,
+    1: 240,
+    2: 330,
+    3: 420,
+    4: 510,
+    5: 600,
+    6: 690,
+    7: 780,
+    8: 870,
+    9: 960,
+    10: 525
+  };
 
-    { stage: 3, path: "EVO", label: "第3進化階段・聖靈", prefix: "耀芒", suffix: "戰獸", attr: "聖光 / 雷電", stars: 3, skill: "耀芒貫穿", zone: "聖輝平原", atk: 58, def: 42 },
-    { stage: 3, path: "MUT", label: "第3進化階段・畸變", prefix: "變異", suffix: "巨獸", attr: "混沌 / 劇毒", stars: 3, skill: "毒晶噴湧", zone: "蝕毒沼澤", atk: 62, def: 40 },
-    { stage: 3, path: "DEMON", label: "第3進化階段・魔化", prefix: "幽獄", suffix: "魔獸", attr: "幽冥 / 暗影", stars: 3, skill: "幽獄纏繞", zone: "幽冥深谷", atk: 65, def: 43 },
-
-    { stage: 4, path: "EVO", label: "第4進化階段・聖靈", prefix: "天翔", suffix: "靈獸", attr: "疾風 / 聖光", stars: 4, skill: "天翔風刃", zone: "風神高地", atk: 76, def: 55 },
-    { stage: 4, path: "MUT", label: "第4進化階段・畸變", prefix: "狂化", suffix: "異獸", attr: "狂暴 / 晶核", stars: 4, skill: "狂化崩擊", zone: "狂暴裂谷", atk: 80, def: 52 },
-    { stage: 4, path: "DEMON", label: "第4進化階段・魔化", prefix: "煉魂", suffix: "魔獸", attr: "暗影 / 煉獄", stars: 4, skill: "煉魂爪擊", zone: "煉獄荒原", atk: 84, def: 56 },
-
-    { stage: 5, path: "EVO", label: "第5進化階段・聖靈", prefix: "星輝", suffix: "聖獸", attr: "星辰 / 聖光", stars: 5, skill: "星輝裁決", zone: "星輝聖域", atk: 98, def: 72 },
-    { stage: 5, path: "MUT", label: "第5進化階段・畸變", prefix: "虛空", suffix: "異巨獸", attr: "虛空 / 混沌", stars: 5, skill: "虛空裂斬", zone: "虛空斷層", atk: 104, def: 68 },
-    { stage: 5, path: "DEMON", label: "第5進化階段・魔化", prefix: "魔焰", suffix: "魔王種", attr: "魔焰 / 深淵", stars: 5, skill: "魔焰焚天", zone: "魔焰深淵", atk: 108, def: 73 },
-
-    { stage: 6, path: "EVO", label: "第6進化階段・聖靈", prefix: "蒼穹", suffix: "靈王", attr: "蒼穹 / 聖光", stars: 5, skill: "蒼穹聖震", zone: "蒼穹古殿", atk: 122, def: 90 },
-    { stage: 6, path: "MUT", label: "第6進化階段・畸變", prefix: "噬界", suffix: "畸變王", attr: "噬界 / 虛空", stars: 5, skill: "噬界吞噬", zone: "噬界深坑", atk: 128, def: 86 },
-    { stage: 6, path: "DEMON", label: "第6進化階段・魔化", prefix: "修羅", suffix: "魔將", attr: "修羅 / 血煞", stars: 5, skill: "修羅滅殺", zone: "修羅戰場", atk: 134, def: 92 },
-
-    { stage: 7, path: "EVO", label: "第7進化階段・聖靈", prefix: "日冕", suffix: "聖靈", attr: "日冕 / 聖光", stars: 6, skill: "日冕耀光", zone: "日冕神壇", atk: 152, def: 112 },
-    { stage: 7, path: "MUT", label: "第7進化階段・畸變", prefix: "混沌", suffix: "異魔獸", attr: "混沌 / 裂變", stars: 6, skill: "混沌潮汐", zone: "混沌裂隙", atk: 158, def: 108 },
-    { stage: 7, path: "DEMON", label: "第7進化階段・魔化", prefix: "冥淵", suffix: "魔君", attr: "冥淵 / 幽冥", stars: 6, skill: "冥淵破滅", zone: "冥淵王城", atk: 165, def: 115 },
-
-    { stage: 8, path: "EVO", label: "第8進化階段・聖靈", prefix: "太虛", suffix: "神靈獸", attr: "太虛 / 聖光", stars: 6, skill: "太虛聖印", zone: "太虛天境", atk: 186, def: 138 },
-    { stage: 8, path: "MUT", label: "第8進化階段・畸變", prefix: "歸墟", suffix: "異神獸", attr: "歸墟 / 虛空", stars: 6, skill: "歸墟崩滅", zone: "歸墟之門", atk: 194, def: 132 },
-    { stage: 8, path: "DEMON", label: "第8進化階段・魔化", prefix: "永夜", suffix: "魔帝", attr: "永夜 / 深淵", stars: 6, skill: "永夜滅世", zone: "永夜魔域", atk: 202, def: 140 },
-
-    { stage: 9, path: "EVO", label: "第9進化階段・聖靈", prefix: "皇極", suffix: "聖神獸", attr: "皇極 / 天命", stars: 7, skill: "皇極天罰", zone: "皇極天穹", atk: 228, def: 170 },
-    { stage: 9, path: "MUT", label: "第9進化階段・畸變", prefix: "無序", suffix: "混沌神獸", attr: "無序 / 創世", stars: 7, skill: "無序星爆", zone: "無序星海", atk: 236, def: 164 },
-    { stage: 9, path: "DEMON", label: "第9進化階段・魔化", prefix: "終焉", suffix: "魔神皇", attr: "終焉 / 魔源", stars: 7, skill: "終焉魔劫", zone: "終焉深淵", atk: 245, def: 174 },
-
-    { stage: 10, path: "FINAL_GOD", label: "第10階段・神級【神】", prefix: "創世聖輝・", suffix: "之神", attr: "創世 / 聖光", stars: 8, skill: "神罰・萬象創生", zone: "萬神之巔", atk: 340, def: 265 },
-    { stage: 10, path: "FINAL_GOD_BEAST", label: "第10階段・神級【神獸】", prefix: "太古瑞曜・", suffix: "神獸", attr: "天命 / 五行聖靈", stars: 8, skill: "神獸咆哮・星河崩落", zone: "九霄聖境", atk: 350, def: 275 },
-    { stage: 10, path: "FINAL_DEMON_GOD", label: "第10階段・神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attr: "滅世 / 深淵魔源", stars: 8, skill: "魔神降臨・終焉黑洞", zone: "魔神王座", atk: 360, def: 270 },
-    { stage: 10, path: "FINAL_DEMON_BEAST", label: "第10階段・神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attr: "混沌 / 吞噬虛空", stars: 8, skill: "混沌吞天・萬物歸墟", zone: "混沌歸墟", atk: 370, def: 280 }
+  const pathProfiles = [
+    { path: "EVO", tag: "聖靈", prefix: "聖靈", suffix: "獸", attr: "聖光 / 疾風", skill: "聖光突襲", zone: "星輝林地", atkBase: 26, defBase: 19 },
+    { path: "MUT", tag: "畸變", prefix: "畸變", suffix: "獸", attr: "混沌 / 晶化", skill: "晶刺衝擊", zone: "畸變荒野", atkBase: 29, defBase: 18 },
+    { path: "DEMON", tag: "魔化", prefix: "暗蝕", suffix: "魔獸", attr: "暗影 / 血焰", skill: "暗影撕裂", zone: "魔氣邊界", atkBase: 31, defBase: 20 },
+    { path: "FANG", tag: "狩獵", prefix: "獵牙", suffix: "掠獸", attr: "疾風 / 血煞", skill: "獵牙突擊", zone: "獵影荒原", atkBase: 30, defBase: 19 },
+    { path: "AEGIS", tag: "鎮守", prefix: "玄甲", suffix: "鎮獸", attr: "大地 / 聖光", skill: "玄甲震擊", zone: "古壁山脈", atkBase: 27, defBase: 24 },
+    { path: "FINAL_GOD", tag: "神級【神】", prefix: "創世聖輝・", suffix: "之神", attr: "創世 / 聖光", skill: "神罰・萬象創生", zone: "萬神之巔", atkBase: 330, defBase: 255 },
+    { path: "FINAL_GOD_BEAST", tag: "神級【神獸】", prefix: "太古瑞曜・", suffix: "神獸", attr: "天命 / 五行聖靈", skill: "神獸咆哮・星河崩落", zone: "九霄聖境", atkBase: 340, defBase: 265 },
+    { path: "FINAL_DEMON_GOD", tag: "神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attr: "滅世 / 深淵魔源", skill: "魔神降臨・終焉黑洞", zone: "魔神王座", atkBase: 350, defBase: 260 },
+    { path: "FINAL_DEMON_BEAST", tag: "神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attr: "混沌 / 吞噬虛空", skill: "混沌吞天・萬物歸墟", zone: "混沌歸墟", atkBase: 360, defBase: 270 }
   ];
 
+  const uniqueTitleWords = [
+    "晨曦", "暮色", "星痕", "霜華", "雷鳴", "裂空", "幽篁", "赤霄", "碧落", "玄冥",
+    "炎獄", "風暴", "岩裂", "潮汐", "幻影", "血脈", "晶輝", "暗淵", "聖耀", "狂瀾",
+    "天穹", "地脈", "靈泉", "古森", "荒原", "斷界", "神啟", "魔源", "破曉", "夜幕",
+    "蒼穹", "星河", "寒淵", "烈陽", "紫電", "青嵐", "冥火", "蝕骨", "混沌", "太古",
+    "極光", "嵐風", "震岳", "深海", "孤星", "殘月", "耀金", "黑曜", "流銀", "碧翠"
+  ];
+
+  const usedNames = new Set();
   const list = [];
   let id = 1;
 
+  // 第 0 階：初級魔物（固定 150 種）
   for (let i = 0; i < roots.length; i++) {
     const attr = baseAttrs[i % baseAttrs.length];
     const zone = zones[i % zones.length];
     const stars = (i % 2 === 0) ? 1 : 2;
+    usedNames.add(roots[i]);
     list.push({
       id: id++,
       rootIndex: i,
       stage: 0,
+      stageName: STAGE_NAMES[0],
       path: "BASE",
-      categoryLabel: "初級魔物（第0階）",
+      categoryLabel: `第0階・${STAGE_NAMES[0]}`,
       name: roots[i],
       stars,
-      rarityText: `${stars}星・初級魔物`,
+      rarityText: `${stars}星・第0階 ${STAGE_NAMES[0]}`,
       attr,
       bloodline: `荒野原生・${attr}微弱血統`,
       zone,
       innateSkill: `${attr}${baseSkills[i % baseSkills.length]}`,
-      intro: `體型嬌小的初級魔物「${roots[i]}」，具備${attr}屬性的原始本能，可經由 10 個進化階段邁向神級。`,
-      bg: `轉生於「${zone}」的${roots[i]}，正踏上從初級魔物一路進化至神級的漫長旅程。`,
+      intro: `體型嬌小的第0階【${STAGE_NAMES[0]}】魔物「${roots[i]}」，具備${attr}屬性的原始本能，可經由 10 個進化階段邁向${STAGE_NAMES[10]}。`,
+      bg: `轉生於「${zone}」的${roots[i]}，正踏上從第0階「${STAGE_NAMES[0]}」一路進化至第10階「${STAGE_NAMES[10]}」的旅程。`,
       atk: 16 + (i % 8) * 2,
       def: 12 + (i % 6) * 2
     });
   }
 
-  for (let i = 0; i < roots.length; i++) {
-    const core = roots[i].replace(/小|幼|雛/g, "");
-    for (const sd of stageDefs) {
-      const name = `${sd.prefix}${core}${sd.suffix}`;
+  // 第 1 階 ~ 第 10 階：每上升一個進化階段，種類數量嚴格多於前一階（第1~9階大量擴充），且每種魔獸皆有獨立名稱
+  for (let s = 1; s <= 10; s++) {
+    const targetCount = STAGE_TARGET_COUNTS[s];
+    const stageName = STAGE_NAMES[s];
+    const activeProfiles = s === 10
+      ? pathProfiles.filter(p => p.path.startsWith("FINAL_"))
+      : pathProfiles.filter(p => !p.path.startsWith("FINAL_"));
+
+    for (let idx = 0; idx < targetCount; idx++) {
+      const rootIdx = idx % roots.length;
+      const variantRound = Math.floor(idx / roots.length);
+      const prof = activeProfiles[idx % activeProfiles.length];
+      const core = roots[rootIdx].replace(/小|幼|雛/g, "");
+      const titleWord = uniqueTitleWords[(idx * 7 + s * 13 + variantRound) % uniqueTitleWords.length];
+      let candidateName = variantRound === 0
+        ? `${prof.prefix}${core}${prof.suffix}`
+        : `${titleWord}・${prof.prefix}${core}${prof.suffix}`;
+
+      let serial = 2;
+      while (usedNames.has(candidateName)) {
+        candidateName = `${titleWord}${serial}式・${prof.prefix}${core}${prof.suffix}`;
+        serial++;
+      }
+      usedNames.add(candidateName);
+
+      const stars = s === 10 ? 8 : Math.min(7, 2 + Math.floor((s + 1) / 2));
+      const categoryLabel = `第${s}階・${stageName}（${prof.tag}）`;
+
       list.push({
         id: id++,
-        rootIndex: i,
-        stage: sd.stage,
-        path: sd.path,
-        categoryLabel: sd.label,
-        name,
-        stars: sd.stars,
-        rarityText: sd.stage === 10 ? `8星・神級（${sd.label.split("【")[1].replace("】", "")}）` : `${sd.stars}星・${sd.label}`,
-        attr: sd.attr,
-        bloodline: `${sd.label}・${sd.attr}血脈`,
-        zone: sd.zone,
-        innateSkill: sd.skill,
-        intro: `由初級魔物「${roots[i]}」演進至「${sd.label}」的${name}，擁有${sd.attr}之力。`,
-        bg: `於「${sd.zone}」展現${sd.label}威能的${name}，見證了吞噬與進化的極致蛻變。`,
-        atk: sd.atk,
-        def: sd.def
+        rootIndex: rootIdx,
+        stage: s,
+        stageName,
+        path: prof.path,
+        categoryLabel,
+        name: candidateName,
+        stars,
+        rarityText: s === 10 ? `8星・第10階 ${stageName}（${prof.tag}）` : `${stars}星・第${s}階 ${stageName}`,
+        attr: prof.attr,
+        bloodline: `第${s}階【${stageName}】・${prof.attr}血脈`,
+        zone: prof.zone,
+        innateSkill: prof.skill,
+        intro: `由初級魔物「${roots[rootIdx]}」演進至「第${s}階・${stageName}」的${candidateName}，擁有${prof.attr}之力。`,
+        bg: `於「${prof.zone}」展現第${s}階【${stageName}】威能的${candidateName}，見證了吞噬與進化的蛻變。`,
+        atk: prof.atkBase + s * 22 + variantRound * 6,
+        def: prof.defBase + s * 18 + variantRound * 5
       });
     }
   }
@@ -809,7 +858,7 @@ const MONSTER_DEX = (() => {
     stageCounts[s] = list.filter(m => m.stage === s).length;
   }
 
-  return { list, byId: new Map(list.map(m => [m.id, m])), stageCounts };
+  return { list, byId: new Map(list.map(m => [m.id, m])), stageCounts, stageNames: STAGE_NAMES };
 })();
 
 /**
@@ -817,19 +866,23 @@ const MONSTER_DEX = (() => {
  */
 const STORY_ENGINE = (() => {
   const openingStories = [
-    (m) => `微光穿過「${m.zone}」的枝葉灑落，你在草叢間抖了抖身子，意識到自己已化為一隻${m.name}。四周傳來低沉獸吼，這具帶著${m.attr}氣息的小小身軀，正站在命運的分岔口上。`,
-    (m) => `風聲掠過「${m.zone}」的荒草，你睜開眼看到的是一雙屬於${m.name}的瞳孔。前世的記憶在腦海閃過，而眼前這片充滿未知與危險的魔物世界，正等著你用吞噬與成長寫下傳說。`,
-    (m) => `「${m.zone}」的晨露尚未散去，一陣奇異的轉生波動過後，你成了${m.name}。儘管體型渺小，體內那股渴望變強的本能卻清晰無比——唯有不斷狩獵與吞噬，才能走向神級。`
+    (m) => `你睜開雙眼，發現這片魔法世界早已沒有人類的蹤跡——古老城邦化作魔力奔流的廢墟，世間只剩弱肉強食的魔物。你轉生成為「${m.zone}」一隻初級魔物【${m.name}】，腦海與耳邊迴盪著神秘聲音：「去吞噬吧、去進化吧……唯有不斷吞噬與進化，直至成神為止！」`,
+    (m) => `魔力潮汐席捲著已無人類足跡的大地，萬物皆為魔物。你化身為初級魔物【${m.name}】降生於「${m.zone}」，一道古老意志在靈魂深處低語：「吞噬一切所能吞噬的血肉與魔力，跨越每一次進化，直到登臨神格！」`,
+    (m) => `在這個只有魔物生存、人類已徹底滅絕的魔法世界裡，你從沉睡中甦醒，成為初級魔物【${m.name}】。四周魔素翻湧，耳畔傳來不容抗拒的聲音：「別停下，吞噬、進化、再進化——直到你成為真正的神！」`
   ];
 
-  const searchStories = [
-    (m, item) => `${m.name}貼著地面嗅聞「${m.zone}」的氣息，撥開灌木與碎石後，意外在隱蔽角落翻出了【${item.name}】。`,
-    (m, item) => `趁著四周風平浪靜，${m.name}在苔蘚與石縫間仔細翻找，最終將閃著微光的【${item.name}】收入囊中。`
+  const exploreStories = [
+    (m, item) => `${m.name}在「${m.zone}」的魔力草叢間鬼鬼祟祟地翻找，尾巴一甩掃落露水，竟從石縫裡挖出了【${item.name}】，彷彿聽見耳邊低語催促著快些吞下。`,
+    (m, item) => `趁著附近強大魔物尚未注意，${m.name}踮起腳尖在古樹根部嗅了嗅，一爪刨出閃著魔光的【${item.name}】，心裡忍不住盤算著這口養分能換來多少進化能量。`,
+    (m, item) => `${m.name}好奇地用鼻子拱開一片發光的苔蘚，意外滾出一顆【${item.name}】，四周靜悄悄的，只有體內渴望進化的本能正在蠢蠢欲動。`,
+    (m, item) => `在「${m.zone}」一處殘破魔法陣旁，${m.name}眨了眨眼盯著角落的【${item.name}】，小心翼翼叼起來時，耳邊似乎又響起那句「不斷吞噬，直至成神」的回音。`
   ];
 
   const adventureStories = [
-    (m, enemy) => `${m.name}踏入幽深小徑，枯枝突然斷裂！一隻【${enemy.name}】竄出並擋住去路，空氣中頓時瀰漫著緊繃的戰意。`,
-    (m, enemy) => `在「${m.zone}」深處巡行時，${m.name}察覺背後殺氣逼近，回頭只見【${enemy.name}】低吼著壓低身形，一場激戰一觸即發！`
+    (m, enemy) => `${m.name}剛踏進「${m.zone}」的迷霧小徑，前方草叢猛地炸開——【${enemy.name}】齜牙咧嘴衝了出來！耳邊的聲音立刻兴奋低語：「上了，吞噬牠，向進化邁進一步！」`,
+    (m, enemy) => `在「${m.zone}」晃蕩時，${m.name}迎面撞上了氣勢洶洶的【${enemy.name}】。兩隻魔物互相瞪視半秒，戰意瞬间點燃，空氣中滿是原始的獵食氣息。`,
+    (m, enemy) => `${m.name}正想看看前方有什麼新鮮事，【${enemy.name}】卻從高處躍下攔住去路！這場沒有人類旁觀的魔物對決，正是吞噬與成長的最佳舞台。`,
+    (m, enemy) => `魔力在「${m.zone}」隱隱震動，【${enemy.name}】低吼著現身在${m.name}面前——想要走向神級，眼前的敵人便是必經的試煉。`
   ];
 
   const trainStories = [
@@ -853,7 +906,7 @@ const STORY_ENGINE = (() => {
 
   return {
     opening: (m) => pick(openingStories)(m),
-    search: (m, item) => pick(searchStories)(m, item),
+    explore: (m, item) => pick(exploreStories)(m, item),
     adventure: (m, enemy) => pick(adventureStories)(m, enemy),
     train: (m, picked) => pick(trainStories)(m, picked),
     eat: (m, item) => pick(eatStories)(m, item),
@@ -943,16 +996,16 @@ const ITEM_CATALOG = {
 const STAMINA_REGEN_MS = 5 * 60 * 1000;
 
 const AUTO_SAVE = (() => {
-  const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V15";
-  const SNAPSHOT_KEY = "ABYSS_EVOLUTION_SNAPSHOTS_V15";
-  const SNAP_TS_KEY = "ABYSS_EVOLUTION_LAST_WRITE_TS_V15";
+  const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V21";
+  const SNAPSHOT_KEY = "ABYSS_EVOLUTION_SNAPSHOTS_V21";
+  const SNAP_TS_KEY = "ABYSS_EVOLUTION_LAST_WRITE_TS_V21";
 
   function newCharacterState() {
     const randLowId = Math.floor(Math.random() * 150) + 1;
     const m = MONSTER_DEX.byId.get(randLowId) || MONSTER_DEX.list[0];
     const openingStory = STORY_ENGINE.opening(m);
     return {
-      schemaVersion: 15,
+      schemaVersion: 21,
       selectedId: randLowId,
       unlockedIds: [randLowId],
       level: 1,
@@ -1029,7 +1082,7 @@ const AUTO_SAVE = (() => {
       : base.skills;
 
     const clean = {
-      schemaVersion: 15,
+      schemaVersion: 21,
       selectedId,
       unlockedIds: Array.from(unlockedSet).sort((a, b) => a - b),
       level: Math.max(1, Math.min(999, Math.floor(Number(raw.level) || 1))),
@@ -1333,6 +1386,7 @@ let activeEncounter = null;
 let evoChoices = [];
 let abilityOpen = false;
 let bagOpen = false;
+let dexOpen = false;
 let dexPage = 1;
 const DEX_PAGE_SIZE = 12;
 
@@ -1395,41 +1449,41 @@ function buildThreeEvolutionDirections() {
   const cur = getCurrentMonster();
   const r = cur.rootIndex;
   const nextStage = Math.min(10, Math.max(1, (cur.stage || 0) + 1));
+  const stageName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[nextStage]) || `第${nextStage}階`;
   const d = state.devourStats;
 
   if (nextStage === 10) {
-    const god = getStageMonster(r, 10, "FINAL_GOD");
-    const godBeast = getStageMonster(r, 10, "FINAL_GOD_BEAST");
-    const demonGod = getStageMonster(r, 10, "FINAL_DEMON_GOD");
-    const demonBeast = getStageMonster(r, 10, "FINAL_DEMON_BEAST");
-
+    const pool10 = MONSTER_DEX.list.filter(m => m.stage === 10 && m.rootIndex === r);
+    const fallback10 = MONSTER_DEX.list.filter(m => m.stage === 10);
+    const candidates = pool10.length >= 3 ? pool10 : fallback10;
     const ordered = d.abyss > d.holy
-      ? [demonGod, demonBeast, godBeast]
+      ? [candidates[2], candidates[3] || candidates[1], candidates[1]]
       : d.mut > d.holy
-        ? [godBeast, demonBeast, god]
-        : [god, godBeast, demonGod];
+        ? [candidates[1], candidates[3] || candidates[2], candidates[0]]
+        : [candidates[0], candidates[1], candidates[2]];
 
     return {
-      dominantLabel: `第 10 階段・神級蛻變`,
-      options: ordered.filter(Boolean)
+      dominantLabel: `第10階・${stageName}`,
+      options: ordered.filter(Boolean).slice(0, 3)
     };
   }
 
-  const evo = getStageMonster(r, nextStage, "EVO");
-  const mut = getStageMonster(r, nextStage, "MUT");
-  const demon = getStageMonster(r, nextStage, "DEMON");
+  const stagePool = MONSTER_DEX.list.filter(m => m.stage === nextStage && m.rootIndex === r);
+  const evo = stagePool.find(m => m.path === "EVO") || stagePool[0];
+  const mut = stagePool.find(m => m.path === "MUT") || stagePool[1] || stagePool[0];
+  const demon = stagePool.find(m => m.path === "DEMON") || stagePool[2] || stagePool[0];
 
   let ordered = [evo, mut, demon];
-  let dominantLabel = `第 ${nextStage} 進化階段`;
+  let dominantLabel = `第${nextStage}階・${stageName}`;
   if (d.abyss >= d.holy && d.abyss >= d.mut && d.abyss > 0) {
     ordered = [demon, mut, evo];
-    dominantLabel = `第 ${nextStage} 階段・魔化傾向`;
+    dominantLabel = `第${nextStage}階・${stageName}（魔化傾向）`;
   } else if (d.mut >= d.holy && d.mut > 0) {
     ordered = [mut, evo, demon];
-    dominantLabel = `第 ${nextStage} 階段・畸變傾向`;
+    dominantLabel = `第${nextStage}階・${stageName}（畸變傾向）`;
   } else if (d.holy > 0) {
     ordered = [evo, mut, demon];
-    dominantLabel = `第 ${nextStage} 階段・聖靈傾向`;
+    dominantLabel = `第${nextStage}階・${stageName}（聖靈傾向）`;
   }
 
   return {
@@ -1543,7 +1597,7 @@ function selectEncounterChoice(choiceId) {
   renderAll();
 }
 
-function doSearch() {
+function doExplore() {
   if (activeBattle || activeEncounter) {
     pushLog("目前正在事件或戰鬥中，請先完成當前行動！", "warn");
     renderAll();
@@ -1563,8 +1617,8 @@ function doSearch() {
 
   state.bag[foundKey] = (state.bag[foundKey] || 0) + 1;
   const item = ITEM_CATALOG[foundKey];
-  setStory(STORY_ENGINE.search(cur, item), true);
-  pushLog(`搜索：發現【${item.name}】（${item.rarity}）並已存入背包（搜索不獲得經驗值）。`, "good");
+  setStory(STORY_ENGINE.explore(cur, item), true);
+  pushLog(`探索：發現【${item.name}】（${item.rarity}）並已存入背包（探索不獲得經驗值）。`, "good");
 
   AUTO_SAVE.write(state);
   renderAll();
@@ -1612,6 +1666,11 @@ function spawnEnemyMonster() {
     "深淵咆哮"
   ];
   const enemySkill = skillPool[Math.floor(Math.random() * skillPool.length)];
+
+  if (template && template.id && !state.unlockedIds.includes(template.id)) {
+    state.unlockedIds.push(template.id);
+    state.unlockedIds.sort((a, b) => a - b);
+  }
 
   return {
     name: `${grade}・${template.name}`,
@@ -1761,24 +1820,55 @@ function battleAction(type) {
   renderAll();
 }
 
+const TRAIN_DIRECTIONS = [
+  { id: "魔力上限", label: "🔷 魔力培訓（最大魔力 +10 並回滿魔力，+55 EXP）" },
+  { id: "血量上限", label: "❤️ 體魄培訓（最大血量 +18 並回滿血量，+55 EXP）" },
+  { id: "攻擊力", label: "⚔️ 鋒芒培訓（永久攻擊力 +3，+55 EXP）" },
+  { id: "防禦力", label: "🛡️ 鐵壁培訓（永久防禦力 +3，+55 EXP）" }
+];
+
+let trainSelectOpen = false;
+
 function doTrain() {
   if (activeBattle || activeEncounter) {
     pushLog("目前正在事件或戰鬥中，請先完成當前行動！", "warn");
     renderAll();
     return;
   }
-  if (!consumeStamina(5)) return;
+  if (state.stamina < 5) {
+    pushLog(`體力不足（需要 5% 體力，目前 ${state.stamina}%；每 5 分鐘自動回復 1 點）。`, "warn");
+    renderAll();
+    return;
+  }
+  trainSelectOpen = !trainSelectOpen;
+  if (trainSelectOpen) {
+    bagOpen = false;
+    abilityOpen = false;
+  }
+  renderAll();
+}
+
+function executeTrainDirection(picked) {
+  if (activeBattle || activeEncounter) {
+    trainSelectOpen = false;
+    renderAll();
+    return;
+  }
+  if (!consumeStamina(5)) {
+    trainSelectOpen = false;
+    renderAll();
+    return;
+  }
 
   const cur = getCurrentMonster();
-  const kinds = ["魔力上限", "血量上限", "攻擊力", "防禦力"];
-  const picked = kinds[Math.floor(Math.random() * kinds.length)];
   if (picked === "魔力上限") { state.maxMp += 10; state.mp = state.maxMp; }
   if (picked === "血量上限") { state.maxHp += 18; state.hp = state.maxHp; }
   if (picked === "攻擊力") { state.atkBonus += 3; }
   if (picked === "防禦力") { state.defBonus += 3; }
 
+  trainSelectOpen = false;
   setStory(STORY_ENGINE.train(cur, picked), true);
-  pushLog(`訓練：鍛鍊【${picked}】（獲得 +55 EXP，訓練不產生進化能量）。`);
+  pushLog(`訓練：選擇培訓【${picked}】（獲得 +55 EXP，訓練不產生進化能量）。`);
   gainExp(55);
   AUTO_SAVE.write(state);
   renderAll();
@@ -1836,22 +1926,10 @@ function toggleAbility() {
 
 function renderStageStats() {
   const grid = document.getElementById("stageStatsGrid");
-  const labels = {
-    0: "初級魔物（第0階）",
-    1: "第1進化階段",
-    2: "第2進化階段",
-    3: "第3進化階段",
-    4: "第4進化階段",
-    5: "第5進化階段",
-    6: "第6進化階段",
-    7: "第7進化階段",
-    8: "第8進化階段",
-    9: "第9進化階段",
-    10: "第10階・神級(神/神獸/魔神/魔神獸)"
-  };
   let html = "";
   for (let s = 0; s <= 10; s++) {
-    html += `<div>${labels[s]}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
+    const sName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[s]) || `第${s}階`;
+    html += `<div>第${s}階・${sName}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
   }
   grid.innerHTML = html;
 }
@@ -1931,6 +2009,28 @@ function renderAll() {
     bBox.style.display = "none";
   }
 
+  const trBox = document.getElementById("trainChoiceBox");
+  const trList = document.getElementById("trainChoiceList");
+  if (!trainSelectOpen || activeBattle || activeEncounter) {
+    trBox.style.display = "none";
+    trList.innerHTML = "";
+  } else {
+    trBox.style.display = "block";
+    trList.innerHTML = "";
+    for (const td of TRAIN_DIRECTIONS) {
+      const btn = document.createElement("button");
+      btn.className = "choice-item-btn";
+      btn.textContent = td.label;
+      btn.onclick = () => executeTrainDirection(td.id);
+      trList.appendChild(btn);
+    }
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "choice-item-btn";
+    cancelBtn.textContent = "↩️ 取消本次訓練選擇";
+    cancelBtn.onclick = () => { trainSelectOpen = false; renderAll(); };
+    trList.appendChild(cancelBtn);
+  }
+
   const chBox = document.getElementById("choiceBox");
   const chList = document.getElementById("choiceList");
   if (!evoChoices.length) {
@@ -1966,7 +2066,7 @@ function renderAll() {
   if (bagOpen) {
     const entries = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0);
     if (!entries.length) {
-      document.getElementById("bagContent").innerHTML = `<div style="color:var(--muted);">背包目前為空，請透過「搜索」或「冒險」獲取食物與寶物。</div>`;
+      document.getElementById("bagContent").innerHTML = `<div style="color:var(--muted);">背包目前為空，請透過「探索」或「冒險」獲取食物與寶物。</div>`;
     } else {
       document.getElementById("bagContent").innerHTML = entries.map(k => {
         const it = ITEM_CATALOG[k];
@@ -1993,8 +2093,43 @@ function renderAll() {
     logStack.appendChild(div);
   }
 
-  renderStageStats();
-  renderDex();
+  const dexPanelEl = document.getElementById("dexPanel");
+  if (dexPanelEl) {
+    dexPanelEl.style.display = dexOpen ? "block" : "none";
+  }
+  if (dexOpen) {
+    renderDex();
+  }
+}
+
+let inspectedDexId = null;
+
+function renderDexDetailPanel() {
+  const box = document.getElementById("dexDetailBox");
+  const content = document.getElementById("dexDetailContent");
+  if (!box || !content) return;
+  if (!inspectedDexId || !state.unlockedIds.includes(inspectedDexId)) {
+    box.style.display = "none";
+    content.innerHTML = "";
+    return;
+  }
+  const target = MONSTER_DEX.byId.get(inspectedDexId);
+  if (!target) {
+    box.style.display = "none";
+    content.innerHTML = "";
+    return;
+  }
+  box.style.display = "block";
+  content.innerHTML = `
+    <div><strong>#${String(target.id).padStart(4, "0")} ${target.name}</strong></div>
+    <div>階段：${target.categoryLabel}</div>
+    <div>稀有度：${target.rarityText}</div>
+    <div>屬性：${target.attr} ｜ 血脈：${target.bloodline}</div>
+    <div>出沒／棲息區域：${target.zone} ｜ 天賦技能：【${target.innateSkill}】</div>
+    <div>基礎能力：攻擊 ${target.atk} ／ 防禦 ${target.def}</div>
+    <div style="margin-top:4px;color:#c8d4e8;">介紹：${target.intro}</div>
+    <div style="color:#c8d4e8;">背景：${target.bg}</div>
+  `;
 }
 
 function renderDex() {
@@ -2003,6 +2138,7 @@ function renderDex() {
   const unlockedSet = new Set(state.unlockedIds);
 
   const filtered = MONSTER_DEX.list.filter(m => {
+    if (!unlockedSet.has(m.id)) return false;
     if (stageFilter !== "ALL" && String(m.stage) !== stageFilter) return false;
     if (q) {
       const id4 = String(m.id).padStart(4, "0");
@@ -2019,29 +2155,22 @@ function renderDex() {
   const listEl = document.getElementById("dexList");
   listEl.innerHTML = "";
   for (const m of rows) {
-    const isUnl = unlockedSet.has(m.id);
-    const isSel = state.selectedId === m.id;
+    const isInspected = inspectedDexId === m.id;
     const div = document.createElement("div");
-    div.className = `dex-row ${isSel ? "selected" : ""}`;
+    div.className = `dex-row ${isInspected ? "selected" : ""}`;
     div.innerHTML = `
-      <span>#${String(m.id).padStart(4, "0")} ${isUnl ? m.name : "？？？"}</span>
+      <span>#${String(m.id).padStart(4, "0")} ${m.name}</span>
       <span style="color:var(--muted);font-size:0.76rem;">${m.categoryLabel}</span>
     `;
     div.onclick = () => {
-      if (!isUnl) {
-        pushLog(`#${String(m.id).padStart(4, "0")} 尚未解鎖。`, "warn");
-        renderAll();
-        return;
-      }
-      state.selectedId = m.id;
-      AUTO_SAVE.write(state);
-      renderAll();
+      inspectedDexId = m.id;
+      renderDexDetailPanel();
+      renderDex();
     };
     listEl.appendChild(div);
   }
 
-  document.getElementById("dexTotal").textContent = MONSTER_DEX.list.length.toLocaleString();
-  document.getElementById("dexUnlocked").textContent = state.unlockedIds.length.toLocaleString();
+  renderDexDetailPanel();
   document.getElementById("dexPageLabel").textContent = `第 ${dexPage} / ${totalPages} 頁`;
 }
 
@@ -2060,10 +2189,25 @@ document.addEventListener("visibilitychange", () => {
 });
 
 document.getElementById("cmdAdventure").onclick = doAdventure;
-document.getElementById("cmdSearch").onclick = doSearch;
+document.getElementById("cmdExplore").onclick = doExplore;
 document.getElementById("cmdTrain").onclick = doTrain;
 document.getElementById("cmdBag").onclick = toggleBag;
 document.getElementById("btnCloseBag").onclick = toggleBag;
+document.getElementById("btnToggleDex").onclick = () => {
+  dexOpen = !dexOpen;
+  if (dexOpen) {
+    abilityOpen = false;
+    bagOpen = false;
+  } else {
+    inspectedDexId = null;
+  }
+  renderAll();
+};
+document.getElementById("btnCloseDexPanel").onclick = () => {
+  dexOpen = false;
+  inspectedDexId = null;
+  renderAll();
+};
 document.getElementById("btnAbility").onclick = toggleAbility;
 document.getElementById("btnCloseAbility").onclick = toggleAbility;
 
@@ -2086,10 +2230,17 @@ document.getElementById("btnDeleteChar").onclick = () => {
 document.getElementById("prevDexPage").onclick = () => {
   if (dexPage > 1) { dexPage--; renderDex(); }
 };
+document.getElementById("btnCloseDexDetail").onclick = () => {
+  inspectedDexId = null;
+  renderDexDetailPanel();
+  renderDex();
+};
+
 document.getElementById("nextDexPage").onclick = () => {
   const q = document.getElementById("dexSearch").value.trim().toLowerCase();
   const stageFilter = document.getElementById("dexStage").value;
-  const count = MONSTER_DEX.list.filter(m => (stageFilter === "ALL" || String(m.stage) === stageFilter) && (!q || m.name.toLowerCase().includes(q) || String(m.id).includes(q))).length;
+  const unlockedSet = new Set(state.unlockedIds);
+  const count = MONSTER_DEX.list.filter(m => unlockedSet.has(m.id) && (stageFilter === "ALL" || String(m.stage) === stageFilter) && (!q || m.name.toLowerCase().includes(q) || String(m.id).includes(q))).length;
   const maxP = Math.max(1, Math.ceil(count / DEX_PAGE_SIZE));
   if (dexPage < maxP) { dexPage++; renderDex(); }
 };
