@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
 <title>魔物轉生錄：全按鍵純文字 RPG（v22）</title>
 <style>
   :root {
@@ -516,7 +519,10 @@
   <div class="card">
     <div class="title-row">📜 魔物轉生錄：全按鍵純文字 RPG</div>
     <div class="top-btns" style="justify-content:space-between;align-items:center;">
-      <button class="btn-top" id="btnToggleDex">📖 圖鑑</button>
+      <div class="top-btns">
+        <button class="btn-top" id="btnToggleDex">📖 圖鑑</button>
+        <button class="btn-top" id="btnForceUpdate" style="border-color:#4b7ec9;color:#9cc9ff;">🔄 檢查更新</button>
+      </div>
       <div class="top-btns">
         <button class="btn-top" id="btnAbility">📊 查看個人資訊</button>
         <button class="btn-top btn-del" id="btnDeleteChar">🗑️ 刪除角色</button>
@@ -1474,6 +1480,50 @@ function getStageMonster(rootIndex, stage, pathCode) {
   );
 }
 
+function pickUniqueStageCandidates(stage, rootIndex, preferredPaths) {
+  const stageAll = MONSTER_DEX.list.filter(m => m.stage === stage);
+  const sameRoot = stageAll.filter(m => m.rootIndex === rootIndex);
+  const picked = [];
+  const usedIds = new Set();
+
+  for (const pCode of preferredPaths) {
+    const matchSameRoot = sameRoot.find(m => m.path === pCode && !usedIds.has(m.id));
+    if (matchSameRoot) {
+      picked.push(matchSameRoot);
+      usedIds.add(matchSameRoot.id);
+    }
+  }
+
+  for (const m of sameRoot) {
+    if (picked.length >= 3) break;
+    if (!usedIds.has(m.id)) {
+      picked.push(m);
+      usedIds.add(m.id);
+    }
+  }
+
+  if (picked.length < 3) {
+    for (const pCode of preferredPaths) {
+      if (picked.length >= 3) break;
+      const matchAny = stageAll.find(m => m.path === pCode && !usedIds.has(m.id));
+      if (matchAny) {
+        picked.push(matchAny);
+        usedIds.add(matchAny.id);
+      }
+    }
+  }
+
+  for (const m of stageAll) {
+    if (picked.length >= 3) break;
+    if (!usedIds.has(m.id)) {
+      picked.push(m);
+      usedIds.add(m.id);
+    }
+  }
+
+  return picked.slice(0, 3);
+}
+
 function buildThreeEvolutionDirections() {
   const cur = getCurrentMonster();
   const r = cur.rootIndex;
@@ -1482,42 +1532,33 @@ function buildThreeEvolutionDirections() {
   const d = state.devourStats;
 
   if (nextStage === 10) {
-    const pool10 = MONSTER_DEX.list.filter(m => m.stage === 10 && m.rootIndex === r);
-    const fallback10 = MONSTER_DEX.list.filter(m => m.stage === 10);
-    const candidates = pool10.length >= 3 ? pool10 : fallback10;
-    const ordered = d.abyss > d.holy
-      ? [candidates[2], candidates[3] || candidates[1], candidates[1]]
+    const pref10 = d.abyss > d.holy
+      ? ["FINAL_DEMON_GOD", "FINAL_DEMON_BEAST", "FINAL_GOD_BEAST"]
       : d.mut > d.holy
-        ? [candidates[1], candidates[3] || candidates[2], candidates[0]]
-        : [candidates[0], candidates[1], candidates[2]];
-
+        ? ["FINAL_DEMON_BEAST", "FINAL_GOD_BEAST", "FINAL_GOD"]
+        : ["FINAL_GOD", "FINAL_GOD_BEAST", "FINAL_DEMON_GOD"];
     return {
       dominantLabel: `${stageName}`,
-      options: ordered.filter(Boolean).slice(0, 3)
+      options: pickUniqueStageCandidates(10, r, pref10)
     };
   }
 
-  const stagePool = MONSTER_DEX.list.filter(m => m.stage === nextStage && m.rootIndex === r);
-  const evo = stagePool.find(m => m.path === "EVO") || stagePool[0];
-  const mut = stagePool.find(m => m.path === "MUT") || stagePool[1] || stagePool[0];
-  const demon = stagePool.find(m => m.path === "DEMON") || stagePool[2] || stagePool[0];
-
-  let ordered = [evo, mut, demon];
+  let prefPaths = ["EVO", "MUT", "DEMON"];
   let dominantLabel = `${stageName}`;
   if (d.abyss >= d.holy && d.abyss >= d.mut && d.abyss > 0) {
-    ordered = [demon, mut, evo];
+    prefPaths = ["DEMON", "MUT", "EVO"];
     dominantLabel = `${stageName}（魔化傾向）`;
   } else if (d.mut >= d.holy && d.mut > 0) {
-    ordered = [mut, evo, demon];
+    prefPaths = ["MUT", "EVO", "DEMON"];
     dominantLabel = `${stageName}（畸變傾向）`;
   } else if (d.holy > 0) {
-    ordered = [evo, mut, demon];
+    prefPaths = ["EVO", "MUT", "DEMON"];
     dominantLabel = `${stageName}（聖靈傾向）`;
   }
 
   return {
     dominantLabel,
-    options: ordered.filter(Boolean)
+    options: pickUniqueStageCandidates(nextStage, r, prefPaths)
   };
 }
 
@@ -1655,35 +1696,50 @@ function doExplore() {
 }
 
 function spawnEnemyMonster() {
-  const { atk, def } = getPlayerStats();
-  const basePool = MONSTER_DEX.list.slice(0, 150);
-  const template = basePool[Math.floor(Math.random() * basePool.length)];
+  const { m: curM, atk, def } = getPlayerStats();
+  const maxStageAllowed = Math.min(10, (curM.stage || 0) + 1);
+  const candidatePool = MONSTER_DEX.list.filter(m => (m.stage || 0) <= maxStageAllowed);
+  const pool = candidatePool.length > 0 ? candidatePool : MONSTER_DEX.list.slice(0, 150);
+  const template = pool[Math.floor(Math.random() * pool.length)];
   const tierRoll = Math.random();
 
   let grade = "普通魔物";
   let scale = 0.85;
-  let evoEnergyReward = 4;
-  let expReward = 160;
+  let gradeExpMult = 1.0;
+  let gradeEvoMult = 1.0;
   let tendency = "holy";
 
   if (tierRoll > 0.86) {
     grade = "深淵精英魔物";
     scale = 1.25;
-    evoEnergyReward = 9;
-    expReward = 340;
+    gradeExpMult = 1.85;
+    gradeEvoMult = 1.9;
     tendency = "abyss";
   } else if (tierRoll > 0.65) {
     grade = "異變強襲魔物";
     scale = 1.08;
-    evoEnergyReward = 6;
-    expReward = 240;
+    gradeExpMult = 1.4;
+    gradeEvoMult = 1.45;
     tendency = "mut";
   } else {
     tendency = ["holy", "mut", "abyss"][Math.floor(Math.random() * 3)];
   }
 
-  const enemyLv = Math.max(1, state.level + Math.floor(Math.random() * 3) - 1);
-  const maxHp = Math.round((75 + enemyLv * 18) * scale);
+  const enemyLv = Math.max(1, state.level + Math.floor(Math.random() * 4) - 1);
+  const rarityStars = Math.max(1, Number(template.stars) || 1);
+  const rarityMult = 1 + (rarityStars - 1) * 0.22;
+
+  // 經驗值與進化能量皆隨「敵對魔物等級 (enemyLv)」與「稀有度星級 (rarityStars) + 階級」上升而成長
+  const expReward = Math.max(
+    120,
+    Math.round((130 + enemyLv * 24) * rarityMult * gradeExpMult)
+  );
+  const evoEnergyReward = Math.max(
+    4,
+    Math.round((3 + Math.floor(enemyLv * 0.35) + rarityStars * 1.5) * gradeEvoMult)
+  );
+
+  const maxHp = Math.round((75 + enemyLv * 18) * scale * (1 + (rarityStars - 1) * 0.08));
   const enemyAtk = Math.max(10, Math.round((atk * 0.72 + enemyLv * 3) * scale));
   const enemyDef = Math.max(5, Math.round((def * 0.65 + enemyLv * 2) * scale));
 
@@ -1705,6 +1761,8 @@ function spawnEnemyMonster() {
   return {
     name: `${grade}・${template.name}`,
     grade,
+    rarityStars,
+    rarityText: template.rarityText || `${rarityStars}星`,
     attr: template.attr,
     level: enemyLv,
     hp: maxHp,
@@ -1741,7 +1799,7 @@ function doAdventure() {
 
   activeBattle = spawnEnemyMonster();
   setStory(STORY_ENGINE.adventure(cur, activeBattle), true);
-  pushLog(`冒險遭遇：【${activeBattle.name}】（Lv.${activeBattle.level}｜屬性：${activeBattle.attr}），進入回合制戰鬥！`, "warn");
+  pushLog(`冒險遭遇：【${activeBattle.name}】（Lv.${activeBattle.level}｜${"★".repeat(activeBattle.rarityStars || 1)}｜屬性：${activeBattle.attr}），進入回合制戰鬥！`, "warn");
   AUTO_SAVE.write(state);
   renderAll();
 }
@@ -2069,10 +2127,10 @@ function renderAll() {
   if (activeBattle) {
     bBox.style.display = "block";
     document.getElementById("enemyInfoCard").innerHTML = `
-      <div><strong>敵對魔物：${activeBattle.name}</strong>（Lv.${activeBattle.level}）</div>
+      <div><strong>敵對魔物：${activeBattle.name}</strong>（Lv.${activeBattle.level}｜${"★".repeat(activeBattle.rarityStars || 1)} ${activeBattle.rarityText || ""}）</div>
       <div>屬性：${activeBattle.attr} ｜ 持有技能：【${activeBattle.skill}】</div>
       <div>敵方血量：<strong>${activeBattle.hp} / ${activeBattle.maxHp}</strong> ｜ 攻擊：${activeBattle.atk} ｜ 防禦：${activeBattle.def}</div>
-      <div style="color:var(--warn);margin-top:2px;">勝出吞噬預計獲得：+${activeBattle.evoEnergyReward} 進化能量與隨機戰利品</div>
+      <div style="color:var(--warn);margin-top:2px;">勝出吞噬預計獲得：+${activeBattle.expReward} 經驗值、+${activeBattle.evoEnergyReward} 進化能量與隨機戰利品</div>
     `;
   } else {
     bBox.style.display = "none";
@@ -2321,6 +2379,12 @@ document.getElementById("nextDexPage").onclick = () => {
 
 document.getElementById("dexSearch").oninput = () => { dexPage = 1; renderDex(); };
 document.getElementById("dexStage").onchange = () => { dexPage = 1; renderDex(); };
+
+document.getElementById("btnForceUpdate").onclick = () => {
+  AUTO_SAVE.write(state, true);
+  const baseUrl = location.href.split("?")[0].split("#")[0];
+  location.replace(baseUrl + "?v=" + Date.now());
+};
 
 AUTO_SAVE.write(state);
 renderAll();
