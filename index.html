@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>魔物轉生錄：全按鍵純文字 RPG（v22-v13-fixed）</title>
+<title>魔物轉生錄</title>
 <style>
   :root {
     --bg: #0f131b;
@@ -511,6 +511,54 @@
     font-size: 0.8rem;
     color: var(--muted);
   }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    margin-top: 6px;
+  }
+
+  .info-cell {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.8rem;
+  }
+
+  .info-cell-full {
+    grid-column: 1 / -1;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 0.8rem;
+  }
+
+  .info-k {
+    color: var(--muted);
+    font-size: 0.74rem;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .info-v {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .skill-tag-pill {
+    display: inline-block;
+    background: #1a2436;
+    border: 1px solid #35496b;
+    border-radius: 6px;
+    padding: 3px 7px;
+    margin: 3px 4px 0 0;
+    font-size: 0.77rem;
+    color: #e6edf7;
+  }
+
 </style>
 </head>
 <body>
@@ -590,6 +638,7 @@
     <div class="meta-line" style="margin-top:8px;"><span class="meta-label">血脈：</span><span id="infoBloodline"></span></div>
     <div class="meta-line"><span class="meta-label">進化能量：</span><strong id="infoEvoEnergy" style="color:var(--warn);">0 / 100</strong></div>
     <div class="meta-line"><span class="meta-label">進化等級門檻：</span><strong id="infoEvoReqLv" style="color:var(--ok);">需達 Lv.12 以上</strong></div>
+    <div class="meta-line"><span class="meta-label">神格轉生（最高九轉）：</span><strong id="infoGodRebirth" style="color:#b892ff;">第 0 / 9 轉（成神後每 80 級可突破一轉）</strong></div>
     <div class="meta-line"><span class="meta-label">所在區域：</span><span id="infoZone"></span></div>
 
     <div class="lore-box">
@@ -689,6 +738,12 @@
       <div id="choiceList"></div>
     </div>
 
+    <!-- 神格突破／九轉重修面板 -->
+    <div class="choice-box" id="godRebirthBox" style="border-color:#b892ff;">
+      <div class="choice-title" id="godRebirthTitle" style="color:#d0b8ff;">🌌 萬象神格・神格突破／轉生（最高九轉）</div>
+      <div id="godRebirthList"></div>
+    </div>
+
     <!-- 進食 / 背包面板 -->
     <div class="panel-box" id="bagBox">
       <div class="panel-head">
@@ -713,27 +768,28 @@
  * 1. 種族進化資料庫
  */
 const MONSTER_DEX = (() => {
+  // 融合《山海經》、西方奇幻、異世界輕小說與神話史詩風格的150種原生魔物（無編號後綴）
   const roots = [
-    "霜寒小狼", "雷霆幼獅", "蝕影幼貓", "岩甲小龜", "疾風雛鷹", "幽冥小狐", "聖光小鹿", "毒沼小蛙",
-    "鋼鐵小蟹", "星辰幼梟", "熔岩小蜥", "暴雪幼熊", "狂沙小蠍", "深海幼鯨", "幻夢小蝶", "血月幼蝙",
-    "古木小靈", "雷鳴幼駒", "黑曜幼豹", "冰晶小蛇", "烈陽雛鳥", "冥河小魚", "晶石小傀", "迷霧小妖",
-    "赤炎幼虎", "蒼穹雛隼", "腐蝕小蛭", "黃金小蟒", "暗夜小鴉", "銀霜小狐", "震地幼象", "虛空小螳",
-    "潮汐小鰻", "赤練小蛇", "永夜小狼", "流光小鶴", "鐵棘小豬", "灰燼雛鳳", "星輝幼獅", "魘魔小蛛",
-    "碧翠幼龍", "寒淵小蛟", "破曉雛鷹", "魔焰小犬", "鏡像小蛙", "靈脈小鹿", "狂暴小牛", "隕星小龜",
-    "千刃小螳", "幽魂小蝠", "赤晶小蠍", "霜刃幼豹", "雷獄幼龍", "暗蝕小鴉", "聖耀雛凰", "裂地小蟲",
-    "深淵小鰩", "迷蹤小兔", "怒濤幼鯨", "紫電小狼", "焚天幼貓", "玄冰小龜", "疾影小鼠", "血煞幼虎",
-    "青嵐雛隼", "魔眼小蜥", "星塵小狐", "鐵甲幼犀", "幻音雛鳥", "蝕骨小蛇", "耀陽幼龍", "冥火小狼",
-    "碧落小鶴", "雷光幼豹", "冰魄幼熊", "暗影小蛛", "烈焰幼獅", "霜語小鹿", "毒刺小蠍", "破空雛雕",
-    "玄冥小蛟", "赤霄幼龍", "蒼雷幼虎", "幽夢幼貓", "古岩小巨", "星河幼鯨", "血獄小犬", "狂風小狼",
-    "晶耀小蝶", "腐霧小蛙", "鋼爪幼熊", "寂滅小鴉", "流炎幼馬", "寒霜小蟒", "雷霆幼象", "暗淵小魔",
-    "光明幼獅", "毒牙小蝠", "岩心小龜", "疾電雛隼", "靈焰小狐", "深海幼龍", "霜月小狼", "赤日雛鳥",
-    "黑煞幼豹", "幻彩幼龍", "鐵背幼熊", "冥光小蛇", "狂雷雛鷹", "冰嵐小鹿", "蝕心小蛛", "炎魔幼犀",
-    "星骸幼龍", "幽冥幼豹", "碧海幼鯨", "雷怒幼熊", "霜華小狐", "暗血小蝠", "天穹幼龍", "裂魂小狼",
-    "晶甲小蟹", "焚世雛鳥", "寒夜幼貓", "雷震幼獅", "毒霧小蛇", "古藤小靈", "赤月小狼", "深淵幼龍",
-    "蒼穹幼鯨", "狂沙幼龍", "冰魄幼虎", "魔影小狐", "耀金幼龍", "幽暗小蝠", "烈風幼豹", "霜晶幼龍",
-    "雷神小犬", "血魔幼龍", "星辰幼龍", "混沌小獸", "太古幼龍", "靈曜小麒", "玄武小靈", "白虎幼戰",
-    "朱雀雛炎", "青龍幼天", "饕餮小獸", "窮奇幼煞", "檮杌幼凶", "畢方雛神", "九尾小狐", "燭陰幼龍",
-    "應龍幼祖", "鯤鵬幼巨", "獬豸小靈", "夔牛幼雷", "白澤小瑞"
+    "霜牙幼狼", "雷紋獅鷲雛", "影瞳黑貓", "玄甲岩龜", "疾嵐雲隼", "九尾靈狐雛", "聖輝白鹿", "瘴沼毒蟾",
+    "秘銀巨蟹", "星穹夜梟", "熔核火蜥", "冰原巨熊", "赤尾砂蠍", "深海藍鯤", "夢魘彩蝶", "血翼夜蝠",
+    "建木樹靈", "天馬駒靈", "黑曜影豹", "寒晶冰蚺", "金烏雛鳥", "忘川冥魚", "符文石傀", "幽霧妖精",
+    "赤炎咆虎", "蒼穹風隼", "蝕骨血蛭", "黃金巨蟒", "永夜渡鴉", "銀霜雪狐", "撼地猛獁", "虛空螳螂",
+    "潮汐電鰻", "赤練火蛇", "噬月魔狼", "流光仙鶴", "鐵棘野豬", "灰燼不死鳥", "星輝獅王幼體", "織夢魔蛛",
+    "碧落青蛟", "寒淵冰蛟", "破曉金雕", "地獄三頭犬雛", "鏡花水蛙", "靈脈麒麟雛", "狂暴蠻牛", "隕星玄龜",
+    "千刃風螳", "幽冥鬼蝠", "赤晶毒蠍", "霜刃雪豹", "雷獄亞龍", "暗蝕魔鴉", "聖耀雛凰", "裂地蠕蟲",
+    "深淵魔鰩", "迷蹤月兔", "怒濤巨鯨", "紫電雷狼", "焚天炎貓", "玄冰靈龜", "疾影飛鼠", "血煞白虎雛",
+    "青嵐風雕", "邪眼魔蜥", "星塵天狐", "鋼甲獨角犀", "幻音靈雀", "蝕骨冥蛇", "耀陽翼龍", "冥火幽狼",
+    "碧落雲鶴", "雷光獵豹", "冰魄雪熊", "暗影寡婦蛛", "烈焰獅王雛", "霜語神鹿", "劇毒帝王蠍", "破空大鵬雛",
+    "玄冥黑蛟", "赤霄炎龍", "蒼雷戰虎", "幽夢靈貓", "太古岩巨人", "星河巨鯤", "血獄冥犬", "狂風蒼狼",
+    "晶耀聖蝶", "腐霧毒蛙", "鋼爪戰熊", "寂滅冥鴉", "流炎天馬", "寒霜巨蟒", "雷霆戰象", "暗淵小惡魔",
+    "光明獅鷲", "毒牙吸血蝠", "岩心聖龜", "疾電雷隼", "靈焰妖狐", "深海海龍", "霜月銀狼", "赤日火鳳雛",
+    "黑煞魔豹", "虹彩幻龍", "鐵背巨熊", "冥光幽蛇", "狂雷巨鷹", "冰嵐神鹿", "蝕心魔蛛", "炎魔戰犀",
+    "星骸骨龍", "幽冥黑豹", "碧海鯤靈", "雷怒巨熊", "霜華九尾", "暗血魔蝠", "天穹聖龍", "裂魂魔狼",
+    "晶甲巨蟹", "焚世朱雀雛", "寒夜影貓", "雷震狂獅", "毒霧巨蛇", "古藤木靈", "赤月血狼", "深淵魔龍",
+    "蒼穹星鯨", "狂沙地龍", "冰魄白虎", "魔影天狐", "耀金聖龍", "幽暗夜蝠", "烈風影豹", "霜晶冰龍",
+    "雷神天犬", "血魔炎龍", "星辰聖龍", "混沌饕餮雛", "太古應龍雛", "靈曜麒麟", "玄武靈龜", "白虎戰靈",
+    "朱雀炎靈", "青龍天靈", "饕餮凶獸", "窮奇煞獸", "檮杌惡獸", "畢方火禽", "塗山九尾", "燭陰神龍",
+    "應龍始祖", "鯤鵬巨靈", "獬豸神獸", "夔牛雷獸", "白澤瑞獸"
   ].slice(0, 150);
 
   const NINE_ELEMENTS = ["光", "暗", "時間", "空間", "金", "木", "水", "火", "土"];
@@ -743,13 +799,13 @@ const MONSTER_DEX = (() => {
     ["火", "土"], ["水", "木"], ["火", "空間"], ["水", "時間"], ["光", "暗"],
     ["暗", "火"], ["木", "水"], ["金", "時間"], ["暗", "金"], ["水", "光"]
   ];
-  const zones = ["晨露荒原", "風語丘陵", "泥沼邊境", "碎石古道", "迷霧林緣"];
-  const baseSkillDefs = [
+  const zones = ["晨露荒原", "風語丘陵", "迷霧沼澤", "碎星古道", "建木林海"];
+  const baseSkillForms = [
     { suffix: "裂爪", type: "PHYS" },
-    { suffix: "重咬", type: "PHYS" },
-    { suffix: "吐息", type: "MAG" },
-    { suffix: "衝擊波", type: "MAG" },
-    { suffix: "疾突", type: "PHYS" }
+    { suffix: "碎牙咬", type: "PHYS" },
+    { suffix: "龍息", type: "MAG" },
+    { suffix: "靈波", type: "MAG" },
+    { suffix: "瞬影襲", type: "PHYS" }
   ];
 
   const STAGE_NAMES = {
@@ -799,23 +855,32 @@ const MONSTER_DEX = (() => {
   };
 
   const pathProfiles = [
-    { path: "EVO", tag: "聖靈", prefix: "聖靈", suffix: "獸", attrs: ["光", "木", "水"], skillType: "MAG", zone: "星輝林地", atkBase: 26, defBase: 19, spdBase: 25, intBase: 28 },
-    { path: "MUT", tag: "畸變", prefix: "畸變", suffix: "獸", attrs: ["時間", "空間", "火"], skillType: "MAG", zone: "畸變荒野", atkBase: 29, defBase: 18, spdBase: 27, intBase: 29 },
-    { path: "DEMON", tag: "魔化", prefix: "暗蝕", suffix: "魔獸", attrs: ["暗", "火", "空間"], skillType: "PHYS", zone: "魔氣邊界", atkBase: 31, defBase: 20, spdBase: 26, intBase: 24 },
-    { path: "FANG", tag: "狩獵", prefix: "獵牙", suffix: "掠獸", attrs: ["金", "時間", "暗"], skillType: "PHYS", zone: "獵影荒原", atkBase: 30, defBase: 19, spdBase: 32, intBase: 21 },
-    { path: "AEGIS", tag: "鎮守", prefix: "玄甲", suffix: "鎮獸", attrs: ["土", "金", "光"], skillType: "PHYS", zone: "古壁山脈", atkBase: 27, defBase: 24, spdBase: 18, intBase: 23 },
-    { path: "FINAL_GOD", tag: "神級【神】", prefix: "創世聖輝・", suffix: "之神", attrs: ["光", "時間", "空間"], skillType: "MAG", zone: "萬神之巔", atkBase: 330, defBase: 255, spdBase: 340, intBase: 375 },
-    { path: "FINAL_GOD_BEAST", tag: "神級【神獸】", prefix: "太古瑞曜・", suffix: "神獸", attrs: ["光", "金", "木"], skillType: "MAG", zone: "九霄聖境", atkBase: 340, defBase: 265, spdBase: 345, intBase: 360 },
-    { path: "FINAL_DEMON_GOD", tag: "神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attrs: ["暗", "時間", "火"], skillType: "MAG", zone: "魔神王座", atkBase: 350, defBase: 260, spdBase: 350, intBase: 380 },
-    { path: "FINAL_DEMON_BEAST", tag: "神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attrs: ["暗", "空間", "土"], skillType: "PHYS", zone: "混沌歸墟", atkBase: 360, defBase: 270, spdBase: 335, intBase: 340 }
+    { path: "EVO", tag: "聖靈", prefix: "聖靈", suffix: "獸", attrs: ["光", "木", "水"], skillType: "MAG", zone: "星輝聖林", atkBase: 26, defBase: 19, spdBase: 25, intBase: 28 },
+    { path: "MUT", tag: "畸變", prefix: "虛空異變", suffix: "獸", attrs: ["時間", "空間", "火"], skillType: "MAG", zone: "時空裂隙", atkBase: 29, defBase: 18, spdBase: 27, intBase: 29 },
+    { path: "DEMON", tag: "魔化", prefix: "深淵魔化", suffix: "魔獸", attrs: ["暗", "火", "空間"], skillType: "PHYS", zone: "永夜魔淵", atkBase: 31, defBase: 20, spdBase: 26, intBase: 24 },
+    { path: "FANG", tag: "狩獵", prefix: "嗜血獵殺", suffix: "掠獸", attrs: ["金", "時間", "暗"], skillType: "PHYS", zone: "血月獵場", atkBase: 30, defBase: 19, spdBase: 32, intBase: 21 },
+    { path: "AEGIS", tag: "鎮守", prefix: "不朽玄甲", suffix: "巨獸", attrs: ["土", "金", "光"], skillType: "PHYS", zone: "崑崙古壁", atkBase: 27, defBase: 24, spdBase: 18, intBase: 23 },
+    { path: "FINAL_GOD", tag: "神級【神】", prefix: "創世聖輝・", suffix: "之神", attrs: ["光", "時間", "空間"], skillType: "MAG", zone: "萬神殿堂", atkBase: 330, defBase: 255, spdBase: 340, intBase: 375 },
+    { path: "FINAL_GOD_BEAST", tag: "神級【神獸】", prefix: "太古山海・", suffix: "神獸", attrs: ["光", "金", "木"], skillType: "MAG", zone: "九霄蓬萊", atkBase: 340, defBase: 265, spdBase: 345, intBase: 360 },
+    { path: "FINAL_DEMON_GOD", tag: "神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attrs: ["暗", "時間", "火"], skillType: "MAG", zone: "七柱魔神座", atkBase: 350, defBase: 260, spdBase: 350, intBase: 380 },
+    { path: "FINAL_DEMON_BEAST", tag: "神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attrs: ["暗", "空間", "土"], skillType: "PHYS", zone: "大荒歸墟", atkBase: 360, defBase: 270, spdBase: 335, intBase: 340 }
   ];
 
-  const uniqueTitleWords = [
+  // 統一奇幻史詩／山海經／異世界詞彙（不使用阿拉伯數字編號）
+  const epicTitleWords = [
     "晨曦", "暮色", "星痕", "霜華", "雷鳴", "裂空", "幽篁", "赤霄", "碧落", "玄冥",
     "炎獄", "風暴", "岩裂", "潮汐", "幻影", "血脈", "晶輝", "暗淵", "聖耀", "狂瀾",
     "天穹", "地脈", "靈泉", "古森", "荒原", "斷界", "神啟", "魔源", "破曉", "夜幕",
     "蒼穹", "星河", "寒淵", "烈陽", "紫電", "青嵐", "冥火", "蝕骨", "混沌", "太古",
-    "極光", "嵐風", "震岳", "深海", "孤星", "殘月", "耀金", "黑曜", "流銀", "碧翠"
+    "極光", "嵐風", "震岳", "深海", "孤星", "殘月", "耀金", "黑曜", "流銀", "碧翠",
+    "九幽", "八荒", "六合", "三界", "無垢", "不滅", "永恆", "蒼茫", "鸿蒙", "太初",
+    "輪迴", "宿命", "天罰", "神諭", "魔典", "聖契", "龍魂", "鳳鳴", "麒麟", "玄武",
+    "白虎", "朱雀", "青龍", "饕餮", "窮奇", "檮杌", "混沌", "燭龍", "應龍", "鯤鵬"
+  ];
+
+  const secondTierEpithets = [
+    "真源", "始祖", "君王", "霸主", "聖皇", "魔帝", "尊者", "天尊", "神使", "使徒",
+    "領主", "公爵", "親王", "主宰", "化身", "代行者", "守護者", "裁決者", "吞噬者", "破界者"
   ];
 
   const usedNames = new Set();
@@ -823,11 +888,11 @@ const MONSTER_DEX = (() => {
   let id = 1;
 
   const funLoreHooks = [
-    "傳說只要吞噬足夠強大的存在，連星辰與神座都將為牠顫抖。",
-    "體內沉睡著連古老魔神都忌憚的成神火種，每一次獵食都在改寫命運。",
-    "牠總愛對著天空低鳴，彷彿在向未知的神明宣告終有一日取而代之。",
-    "看似不起眼的身軀裡，正醞釀著足以撼動天界與深淵的蛻變奇蹟。",
-    "世間萬物皆可化為牠踏上神壇的階梯，進化的終點連牠自己都無法預料。"
+    "傳說只要不斷吞噬強敵，連九霄神座與深淵王冠都將為牠顫抖。",
+    "體內沉睡著連太古魔神都忌憚的成神火種，每一次獵食都在重寫命運。",
+    "牠總愛仰望星穹低鳴，彷彿向諸神宣告終有一日取而代之。",
+    "看似凡俗的魔物之軀內，正醞釀著足以撼動天界與大荒的蛻變奇蹟。",
+    "萬物皆可化為牠踏上神壇的階梯，進化的終點連創世法則都無法預料。"
   ];
 
   for (let i = 0; i < roots.length; i++) {
@@ -836,8 +901,8 @@ const MONSTER_DEX = (() => {
     const attrText = attrs.join(" / ");
     const primaryElem = attrs[0];
     const zone = zones[i % zones.length];
-    const skDef = baseSkillDefs[i % baseSkillDefs.length];
-    const innateSkillName = `${primaryElem}${skDef.suffix}`;
+    const skDef = baseSkillForms[i % baseSkillForms.length];
+    const innateSkillName = `【普通】${primaryElem}${skDef.suffix}`;
     const hook = funLoreHooks[i % funLoreHooks.length];
     usedNames.add(roots[i]);
     list.push({
@@ -857,7 +922,7 @@ const MONSTER_DEX = (() => {
       innateSkill: innateSkillName,
       innateSkillType: skDef.type,
       innateSkillAttrs: [primaryElem],
-      intro: `體型嬌小的魔物「${roots[i]}」，具備${attrText}屬性的原始本能，正朝著成為神明的方向不斷吞噬與進化！${hook}`,
+      intro: `誕生於異世界的初級魔物「${roots[i]}」，具備${attrText}屬性的原始本能，正朝著成為神明的方向不斷吞噬與進化！${hook}`,
       bg: `轉生於「${zone}」的${roots[i]}，懷抱著向著神明進化的野望踏上冒險之旅。`,
       atk: 16 + (i % 8) * 2,
       def: 12 + (i % 6) * 2,
@@ -878,15 +943,17 @@ const MONSTER_DEX = (() => {
       const variantRound = Math.floor(idx / roots.length);
       const prof = activeProfiles[idx % activeProfiles.length];
       const core = roots[rootIdx].replace(/小|幼|雛/g, "");
-      const titleWord = uniqueTitleWords[(idx * 7 + s * 13 + variantRound) % uniqueTitleWords.length];
+      const titleWord = epicTitleWords[(idx * 7 + s * 13 + variantRound) % epicTitleWords.length];
       let candidateName = variantRound === 0
         ? `${prof.prefix}${core}${prof.suffix}`
         : `${titleWord}・${prof.prefix}${core}${prof.suffix}`;
 
-      let serial = 2;
+      let epIdx = 0;
       while (usedNames.has(candidateName)) {
-        candidateName = `${titleWord}${serial}式・${prof.prefix}${core}${prof.suffix}`;
-        serial++;
+        const ep = secondTierEpithets[(epIdx + s + idx) % secondTierEpithets.length];
+        const extraWord = epicTitleWords[(idx * 11 + epIdx * 3 + s) % epicTitleWords.length];
+        candidateName = `${titleWord}${extraWord}・${prof.prefix}${core}${ep}`;
+        epIdx++;
       }
       usedNames.add(candidateName);
 
@@ -897,7 +964,7 @@ const MONSTER_DEX = (() => {
       const categoryLabel = `${stageName}（${prof.tag}）`;
       const hook = funLoreHooks[(idx + s) % funLoreHooks.length];
       const skillType = (idx + variantRound) % 2 === 0 ? prof.skillType : (prof.skillType === "MAG" ? "PHYS" : "MAG");
-      const innateSkillName = `${attrs[0]}${skillType === "PHYS" ? "武技" : "術法"}・${stageName.slice(0, 2)}${String(((idx + s) % 15) + 1).padStart(2, "0")}`;
+      const innateSkillName = `${attrs[0]}${skillType === "PHYS" ? "神武" : "秘法"}・${titleWord}`;
 
       list.push({
         id: id++,
@@ -1070,11 +1137,19 @@ function getElementMatchupMultiplier(skillAttrs, targetAttrs) {
   return { multiplier: bestMult, label, hasAdvantage, hasResist };
 }
 
-// 建構 4,500 種技能（10 階級 × 9 屬性 × 2 物魔系 × 25 招式 = 4,500 種）
+// 建構 4,500 種奇幻／異世界／山海經風格技能（無 #編號後綴）
 const SKILL_CATALOG = (() => {
   const catalog = {};
-  const physForms = ["裂爪", "重咬", "疾突", "崩拳", "斬擊", "震擊", "穿刺", "掃尾", "撲殺", "碎甲", "連斬", "衝撞", "旋刃", "裂地", "猛襲", "破防", "鎖喉", "踏碎", "激流斬", "燎原擊", "貫心刺", "絞殺", "狂擊", "震盪", "絕命殺"];
-  const magForms = ["吐息", "衝擊波", "秘咒", "星爆", "領域", "光束", "漩渦", "雷獄", "審判", "共鳴", "裂隙", "洪流", "焰葬", "聖光", "幽冥", "聚能", "幻象", "潮汐", "隕落", "淨化", "歸墟", "神罰", "天啟", "輝耀", "滅世"];
+  const physForms = [
+    "裂爪", "碎牙咬", "瞬影突", "崩山拳", "斷空斬", "震嶽擊", "貫星刺", "掃尾鞭", "獵殺撲", "碎甲破",
+    "連環刃", "狂暴衝撞", "旋風斬", "裂地斬", "嗜血襲", "破防重擊", "鎖喉殺", "踏星碎", "激流斬", "燎原擊",
+    "貫心刺", "空間絞殺", "狂龍擊", "天雷震盪", "絕命審判"
+  ];
+  const magForms = [
+    "龍息", "靈波衝擊", "古神秘咒", "星辰爆裂", "法則領域", "聖輝光束", "混沌漩渦", "九霄雷獄", "神罰審判", "靈魂共鳴",
+    "虛空裂隙", "山海洪流", "紅蓮焰葬", "淨世聖光", "九幽冥火", "萬象聚能", "鏡花幻象", "歸墟潮汐", "天隕星落", "太初淨化",
+    "大荒歸墟", "諸神黃昏", "天啟聖諭", "永恆輝耀", "創世滅世"
+  ];
 
   for (let rank = 1; rank <= 10; rank++) {
     const tier = RARITY_TIERS[rank - 1];
@@ -1085,7 +1160,7 @@ const SKILL_CATALOG = (() => {
         for (let idx = 0; idx < 25; idx++) {
           const form = forms[idx];
           const power = Number((tier.power + idx * 0.004).toFixed(3));
-          const name = `【${tier.tierShort}】${elem}${form}#${String(idx + 1).padStart(2, "0")}`;
+          const name = `【${tier.tierShort}】${elem}${form}`;
           catalog[name] = {
             name,
             type: sType,
@@ -1308,8 +1383,38 @@ function rollItemByRarityWeights(weightMap) {
  * 4. 背景自動存檔與離線/斷網回復體力管理器
  */
 const STAMINA_REGEN_MS = 1 * 60 * 1000;
-const HP_MP_MAX_CAP = 99999;
+const HP_MP_MAX_CAP = 9999;
 const STAT_MAX_CAP = 9999;
+
+// 每個進化階級的基礎數值上限（階段 0 ~ 10，神級／魔神級／神獸／魔神獸九轉後最高上限為血量魔力 9999、四維 9999）
+const STAGE_STAT_CAPS = {
+  0:  { hpMp: 450,  stat: 180 },
+  1:  { hpMp: 750,  stat: 320 },
+  2:  { hpMp: 1150, stat: 520 },
+  3:  { hpMp: 1650, stat: 800 },
+  4:  { hpMp: 2300, stat: 1200 },
+  5:  { hpMp: 3100, stat: 1750 },
+  6:  { hpMp: 4100, stat: 2500 },
+  7:  { hpMp: 5300, stat: 3500 },
+  8:  { hpMp: 6600, stat: 4800 },
+  9:  { hpMp: 8000, stat: 6400 },
+  10: { hpMp: 8400, stat: 7200 } // 未轉生神格基礎上限，每轉逐步提升，九轉圓滿達 9999
+};
+
+function getStageCaps(stage = 0, godRebirth = 0) {
+  const s = Math.max(0, Math.min(10, Number(stage) || 0));
+  const base = STAGE_STAT_CAPS[s] || STAGE_STAT_CAPS[0];
+  if (s < 10) {
+    return { hpMpCap: base.hpMp, statCap: base.stat };
+  }
+  const turns = Math.max(0, Math.min(GOD_REBIRTH_MAX, Number(godRebirth) || 0));
+  if (turns >= GOD_REBIRTH_MAX) {
+    return { hpMpCap: 9999, statCap: 9999 };
+  }
+  const hpMpCap = Math.min(9999, base.hpMp + Math.round((9999 - base.hpMp) * (turns / GOD_REBIRTH_MAX)));
+  const statCap = Math.min(9999, base.stat + Math.round((9999 - base.stat) * (turns / GOD_REBIRTH_MAX)));
+  return { hpMpCap, statCap };
+}
 
 const AUTO_SAVE = (() => {
   const PRIMARY_KEY = "ABYSS_EVOLUTION_PERSISTENT_SAVE_V22";
@@ -1342,6 +1447,7 @@ const AUTO_SAVE = (() => {
       evoEnergy: 0,
       evoThreshold: 120,
       evoStageReached: 0,
+      godRebirth: 0,
       devourStats: { holy: 0, mut: 0, abyss: 0 },
       attrAffinity: createEmptyAttrAffinity(),
       skills: [pickInnateSkillForMonster(m)],
@@ -1403,11 +1509,14 @@ const AUTO_SAVE = (() => {
     }
 
     const skills = Array.isArray(raw.skills) && raw.skills.length > 0
-      ? Array.from(new Set(raw.skills.map(String))).slice(0, 4)
+      ? Array.from(new Set(raw.skills.map(s => String(s).replace(/#\d+$/, "")))).slice(0, 4)
       : base.skills;
 
-    const cleanMaxHp = Math.max(50, Math.min(HP_MP_MAX_CAP, Math.floor(Number(raw.maxHp) || 100)));
-    const cleanMaxMp = Math.max(20, Math.min(HP_MP_MAX_CAP, Math.floor(Number(raw.maxMp) || 50)));
+    const rawMonster = MONSTER_DEX.byId.get(selectedId) || MONSTER_DEX.list[0];
+    const rawTurns = Math.max(0, Math.min(GOD_REBIRTH_MAX, Math.floor(Number(raw.godRebirth) || 0)));
+    const stageCapObj = getStageCaps(rawMonster.stage || 0, rawTurns);
+    const cleanMaxHp = Math.max(50, Math.min(stageCapObj.hpMpCap, Math.floor(Number(raw.maxHp) || 100)));
+    const cleanMaxMp = Math.max(20, Math.min(stageCapObj.hpMpCap, Math.floor(Number(raw.maxMp) || 50)));
 
     const clean = {
       schemaVersion: 22,
@@ -1418,10 +1527,10 @@ const AUTO_SAVE = (() => {
       maxHp: cleanMaxHp,
       mp: Math.max(0, Math.min(cleanMaxMp, Math.floor(Number(raw.mp) || 50))),
       maxMp: cleanMaxMp,
-      atkBonus: Math.max(0, Math.min(STAT_MAX_CAP, Math.floor(Number(raw.atkBonus) || 0))),
-      defBonus: Math.max(0, Math.min(STAT_MAX_CAP, Math.floor(Number(raw.defBonus) || 0))),
-      spdBonus: Math.max(0, Math.min(STAT_MAX_CAP, Math.floor(Number(raw.spdBonus) || 0))),
-      intBonus: Math.max(0, Math.min(STAT_MAX_CAP, Math.floor(Number(raw.intBonus) || 0))),
+      atkBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.atkBonus) || 0))),
+      defBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.defBonus) || 0))),
+      spdBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.spdBonus) || 0))),
+      intBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.intBonus) || 0))),
       customAttr: typeof raw.customAttr === "string" ? raw.customAttr : "",
       customBloodline: typeof raw.customBloodline === "string" ? raw.customBloodline : "",
       tempBuff: (raw.tempBuff && Number(raw.tempBuff.expiresAt) > Date.now()) ? { atk: Math.max(0, Math.floor(Number(raw.tempBuff.atk) || 0)), def: Math.max(0, Math.floor(Number(raw.tempBuff.def) || 0)), spd: Math.max(0, Math.floor(Number(raw.tempBuff.spd) || 0)), intel: Math.max(0, Math.floor(Number(raw.tempBuff.intel) || 0)), expiresAt: Number(raw.tempBuff.expiresAt) } : { atk: 0, def: 0, spd: 0, intel: 0, expiresAt: 0 },
@@ -1431,6 +1540,7 @@ const AUTO_SAVE = (() => {
       evoEnergy: Math.max(0, Math.floor(Number(raw.evoEnergy) || 0)),
       evoThreshold: Math.max(100, Math.floor(Number(raw.evoThreshold) || 100)),
       evoStageReached: Math.max(0, Math.min(10, Math.floor(Number(raw.evoStageReached) || 0))),
+      godRebirth: Math.max(0, Math.min(GOD_REBIRTH_MAX, Math.floor(Number(raw.godRebirth) || 0))),
       devourStats: {
         holy: Math.max(0, Math.floor(Number(raw.devourStats?.holy) || 0)),
         mut: Math.max(0, Math.floor(Number(raw.devourStats?.mut) || 0)),
@@ -1586,8 +1696,8 @@ function createRandomEncounter() {
             if (Math.random() < 0.65) {
               const aGain = Math.floor(Math.random() * 4) + 2;
               const iGain = Math.floor(Math.random() * 4) + 2;
-              state.atkBonus = Math.min(STAT_MAX_CAP, state.atkBonus + aGain);
-              state.intBonus = Math.min(STAT_MAX_CAP, state.intBonus + iGain);
+              state.atkBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.atkBonus + aGain);
+              state.intBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.intBonus + iGain);
               notes.push(`攻擊+${aGain}、智力+${iGain}`);
             }
             if (Math.random() < 0.4) {
@@ -1622,8 +1732,8 @@ function createRandomEncounter() {
             if (Math.random() < 0.6) {
               const dGain = Math.floor(Math.random() * 4) + 2;
               const sGain = Math.floor(Math.random() * 4) + 2;
-              state.defBonus = Math.min(STAT_MAX_CAP, state.defBonus + dGain);
-              state.spdBonus = Math.min(STAT_MAX_CAP, state.spdBonus + sGain);
+              state.defBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.defBonus + dGain);
+              state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.spdBonus + sGain);
               notes.push(`防禦+${dGain}、速度+${sGain}`);
             }
             if (Math.random() < 0.3) {
@@ -1649,8 +1759,8 @@ function createRandomEncounter() {
         label: "🌊 沉浸靈泉洗禮",
         resolve: () => {
           const notes = ["血魔全滿", "最大血量+25", "最大魔力+15"];
-          state.maxHp = Math.min(HP_MP_MAX_CAP, state.maxHp + 25);
-          state.maxMp = Math.min(HP_MP_MAX_CAP, state.maxMp + 15);
+          state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 25);
+          state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 15);
           state.hp = state.maxHp;
           state.mp = state.maxMp;
           if (Math.random() < 0.45) {
@@ -1692,10 +1802,10 @@ function createRandomEncounter() {
             const dGain = Math.floor(Math.random() * 3) + 2;
             const sGain = Math.floor(Math.random() * 3) + 2;
             const iGain = Math.floor(Math.random() * 3) + 2;
-            state.atkBonus = Math.min(STAT_MAX_CAP, state.atkBonus + aGain);
-            state.defBonus = Math.min(STAT_MAX_CAP, state.defBonus + dGain);
-            state.spdBonus = Math.min(STAT_MAX_CAP, state.spdBonus + sGain);
-            state.intBonus = Math.min(STAT_MAX_CAP, state.intBonus + iGain);
+            state.atkBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.atkBonus + aGain);
+            state.defBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.defBonus + dGain);
+            state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.spdBonus + sGain);
+            state.intBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.intBonus + iGain);
             notes.push(`攻+${aGain}、防+${dGain}、速+${sGain}、智+${iGain}`);
           }
           if (Math.random() < 0.3) {
@@ -1716,17 +1826,88 @@ function createRandomEncounter() {
 let trainSelectOpen = false;
 
 const EVOLUTION_REQUIRED_LEVELS = {
-  1: 5,
-  2: 12,
-  3: 22,
-  4: 35,
-  5: 50,
-  6: 70,
-  7: 95,
-  8: 125,
-  9: 160,
-  10: 200
+  1: 6,
+  2: 15,
+  3: 28,
+  4: 46,
+  5: 70,
+  6: 102,
+  7: 145,
+  8: 200,
+  9: 270,
+  10: 360
 };
+
+const GOD_REBIRTH_MAX = 9;
+
+function getGodRebirthReqLevel(nextTurn) {
+  // 需先成神（Lv.360 且 stage >= 10），之後每轉所需等級逐步拉高（最高九轉達 Lv.920）
+  const baseLv = EVOLUTION_REQUIRED_LEVELS[10] || 360;
+  return baseLv + (nextTurn - 1) * 70;
+}
+
+function getGodRebirthReqEnergy(nextTurn) {
+  return 220 + (nextTurn - 1) * 90;
+}
+
+function canGodRebirth() {
+  const cur = getCurrentMonster();
+  const curTurn = Number(state.godRebirth || 0);
+  if ((cur.stage || 0) < 10 || curTurn >= GOD_REBIRTH_MAX) return false;
+  const nextTurn = curTurn + 1;
+  return state.level >= getGodRebirthReqLevel(nextTurn) && state.evoEnergy >= getGodRebirthReqEnergy(nextTurn);
+}
+
+function executeGodRebirth() {
+  const cur = getCurrentMonster();
+  const curTurn = Number(state.godRebirth || 0);
+  if ((cur.stage || 0) < 10) {
+    pushLog("需先進化至「萬象神格期（階段10）」才能進行神格突破／轉生！", "warn");
+    renderAll();
+    return;
+  }
+  if (curTurn >= GOD_REBIRTH_MAX) {
+    pushLog("已達神格九轉圓滿（9/9 轉），無法再進行神格轉生！", "warn");
+    renderAll();
+    return;
+  }
+  const nextTurn = curTurn + 1;
+  const reqLv = getGodRebirthReqLevel(nextTurn);
+  const reqEnergy = getGodRebirthReqEnergy(nextTurn);
+  if (state.level < reqLv || state.evoEnergy < reqEnergy) {
+    pushLog(`尚未符合第 ${nextTurn} 轉條件（需達 Lv.${reqLv} 且進化能量 ${reqEnergy}）。`, "warn");
+    renderAll();
+    return;
+  }
+
+  state.godRebirth = nextTurn;
+  state.evoEnergy = Math.max(0, state.evoEnergy - reqEnergy);
+
+  // 神格轉生：保留當前神格形態與核心能力成長，重塑等級至 Lv.1 以便再次衝刺更高境界，並獲得神格轉生永久加成
+  state.level = 1;
+  state.exp = 0;
+  state.nextExp = 100 + nextTurn * 25;
+  state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 120 + nextTurn * 35);
+  state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 70 + nextTurn * 20);
+  state.hp = state.maxHp;
+  state.mp = state.maxMp;
+  state.atkBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.atkBonus + 18 + nextTurn * 6);
+  state.defBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.defBonus + 14 + nextTurn * 5);
+  state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, (state.spdBonus || 0) + 16 + nextTurn * 5);
+  state.intBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, (state.intBonus || 0) + 18 + nextTurn * 6);
+
+  const godSk = pickSkillByRankAndAttrs(10, getPlayerAttrs(cur));
+  if (!state.skills.includes(godSk)) {
+    if (state.skills.length < 4) state.skills.push(godSk);
+    else pendingSkillChoice = { skillName: godSk, sourceLabel: `神格第${nextTurn}轉` };
+  }
+
+  evoChoices = [];
+  setStory(`${cur.name}引動神格本源完成【神格第 ${nextTurn} 轉（最高九轉）】！神識重凝為 Lv.1，全屬性與血魔上限獲得神格昇華。`, true);
+  pushLog(`🌌 神格突破成功！達成【神格第 ${nextTurn} / 9 轉】，獲得永久神格強化並重啟修煉之路！`, "good");
+  AUTO_SAVE.write(state, true);
+  renderAll();
+}
 
 const TRAIN_DIRECTIONS = [
   { id: "ATK_INT", label: "⚔️ 鋒芒與奧義特訓（+180 EXP，攻擊+2、智力+2）" },
@@ -1748,8 +1929,8 @@ function gainExp(amount) {
     state.level += 1;
     leveledUp += 1;
     state.nextExp = Math.round(state.nextExp * 1.18) + 40;
-    state.maxHp = Math.min(HP_MP_MAX_CAP, state.maxHp + 18);
-    state.maxMp = Math.min(HP_MP_MAX_CAP, state.maxMp + 10);
+    state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 18);
+    state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 10);
     state.hp = state.maxHp;
     state.mp = state.maxMp;
   }
@@ -1782,18 +1963,18 @@ function executeTrainDirection(dirId) {
   let detailText = "";
 
   if (dirId === "DEF_SPD") {
-    state.defBonus = Math.min(STAT_MAX_CAP, state.defBonus + 2);
-    state.spdBonus = Math.min(STAT_MAX_CAP, state.spdBonus + 2);
+    state.defBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.defBonus + 2);
+    state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.spdBonus + 2);
     detailText = "防禦+2、速度+2";
   } else if (dirId === "VITALITY") {
-    state.maxHp = Math.min(HP_MP_MAX_CAP, state.maxHp + 15);
-    state.maxMp = Math.min(HP_MP_MAX_CAP, state.maxMp + 10);
+    state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 15);
+    state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 10);
     state.hp = Math.min(state.maxHp, state.hp + 15);
     state.mp = Math.min(state.maxMp, state.mp + 10);
     detailText = "最大血量+15、最大魔力+10";
   } else {
-    state.atkBonus = Math.min(STAT_MAX_CAP, state.atkBonus + 2);
-    state.intBonus = Math.min(STAT_MAX_CAP, state.intBonus + 2);
+    state.atkBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.atkBonus + 2);
+    state.intBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.intBonus + 2);
     detailText = "攻擊+2、智力+2";
   }
 
@@ -1880,11 +2061,20 @@ function getDisplayBloodline(m) {
 function getPlayerStats() {
   const m = getCurrentMonster();
   const buff = getActiveTempBuff();
-  const atk = Math.min(STAT_MAX_CAP, m.atk + state.level * 5 + state.atkBonus + buff.atk);
-  const def = Math.min(STAT_MAX_CAP, m.def + state.level * 4 + state.defBonus + buff.def);
-  const spd = Math.min(STAT_MAX_CAP, (m.spd || 16) + state.level * 4 + (state.spdBonus || 0) + buff.spd);
-  const intel = Math.min(STAT_MAX_CAP, (m.intel || 15) + state.level * 5 + (state.intBonus || 0) + buff.intel);
-  return { m, atk, def, spd, intel, buff };
+  const caps = getStageCaps(m.stage || 0, state.godRebirth || 0);
+  if (state.maxHp > caps.hpMpCap) {
+    state.maxHp = caps.hpMpCap;
+    state.hp = Math.min(state.hp, state.maxHp);
+  }
+  if (state.maxMp > caps.hpMpCap) {
+    state.maxMp = caps.hpMpCap;
+    state.mp = Math.min(state.mp, state.maxMp);
+  }
+  const atk = Math.min(caps.statCap, m.atk + state.level * 5 + state.atkBonus + buff.atk);
+  const def = Math.min(caps.statCap, m.def + state.level * 4 + state.defBonus + buff.def);
+  const spd = Math.min(caps.statCap, (m.spd || 16) + state.level * 4 + (state.spdBonus || 0) + buff.spd);
+  const intel = Math.min(caps.statCap, (m.intel || 15) + state.level * 5 + (state.intBonus || 0) + buff.intel);
+  return { m, atk, def, spd, intel, buff, caps };
 }
 
 function learnSkill(skillName, sourceLabel = "吞噬") {
@@ -1946,9 +2136,9 @@ function applyEvolutionChoice(targetId) {
   state.evoEnergy = Math.max(0, state.evoEnergy - state.evoThreshold);
   state.evoStageReached = Math.max(state.evoStageReached, nextM.stage);
   state.evoThreshold = Math.round(state.evoThreshold * 1.65) + 60;
-  state.maxHp = Math.min(HP_MP_MAX_CAP, state.maxHp + 55);
+  state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 55);
   state.hp = state.maxHp;
-  state.maxMp = Math.min(HP_MP_MAX_CAP, state.maxMp + 30);
+  state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 30);
   state.mp = state.maxMp;
   const evoSk = pickInnateSkillForMonster(nextM);
   if (!state.skills.includes(evoSk)) { if (state.skills.length < 4) state.skills.push(evoSk); else pendingSkillChoice = { skillName: evoSk, sourceLabel: '進化' }; }
@@ -2054,11 +2244,11 @@ function spawnEnemyMonster() {
     Math.round((3 + Math.floor(enemyLv * 0.35) + rarityStars * 1.5) * gradeEvoMult)
   );
 
-  const maxHp = Math.min(HP_MP_MAX_CAP, Math.round((75 + enemyLv * 18) * scale * (1 + (rarityStars - 1) * 0.08)));
-  const enemyAtk = Math.min(STAT_MAX_CAP, Math.max(10, Math.round((atk * 0.72 + enemyLv * 3) * scale)));
-  const enemyDef = Math.min(STAT_MAX_CAP, Math.max(5, Math.round((def * 0.65 + enemyLv * 2) * scale)));
-  const enemySpd = Math.min(STAT_MAX_CAP, Math.max(8, Math.round((spd * 0.85 + (Math.random() * 14 - 7) + enemyLv * 2) * scale)));
-  const enemyInt = Math.min(STAT_MAX_CAP, Math.max(10, Math.round((intel * 0.75 + enemyLv * 3) * scale)));
+  const maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, Math.round((75 + enemyLv * 18) * scale * (1 + (rarityStars - 1) * 0.08)));
+  const enemyAtk = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.max(10, Math.round((atk * 0.72 + enemyLv * 3) * scale)));
+  const enemyDef = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.max(5, Math.round((def * 0.65 + enemyLv * 2) * scale)));
+  const enemySpd = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.max(8, Math.round((spd * 0.85 + (Math.random() * 14 - 7) + enemyLv * 2) * scale)));
+  const enemyInt = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.max(10, Math.round((intel * 0.75 + enemyLv * 3) * scale)));
 
   const enemyAttrs = (Array.isArray(template.attrs) && template.attrs.length > 0
     ? template.attrs.slice(0, 3)
@@ -2385,29 +2575,29 @@ function consumeBagItem(key) {
   if (Math.random() < (item.statChance || 0)) {
     const statNotes = [];
     if (item.maxHpGain) {
-      state.maxHp = Math.min(HP_MP_MAX_CAP, state.maxHp + item.maxHpGain);
+      state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + item.maxHpGain);
       state.hp = Math.min(state.maxHp, state.hp + item.maxHpGain);
       statNotes.push(`血量上限+${item.maxHpGain}`);
     }
     if (item.maxMpGain) {
-      state.maxMp = Math.min(HP_MP_MAX_CAP, state.maxMp + item.maxMpGain);
+      state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + item.maxMpGain);
       state.mp = Math.min(state.maxMp, state.mp + item.maxMpGain);
       statNotes.push(`魔力上限+${item.maxMpGain}`);
     }
     if (item.atkGain) {
-      state.atkBonus = Math.min(STAT_MAX_CAP, state.atkBonus + item.atkGain);
+      state.atkBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.atkBonus + item.atkGain);
       statNotes.push(`攻+${item.atkGain}`);
     }
     if (item.defGain) {
-      state.defBonus = Math.min(STAT_MAX_CAP, state.defBonus + item.defGain);
+      state.defBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.defBonus + item.defGain);
       statNotes.push(`防+${item.defGain}`);
     }
     if (item.spdGain) {
-      state.spdBonus = Math.min(STAT_MAX_CAP, (state.spdBonus || 0) + item.spdGain);
+      state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, (state.spdBonus || 0) + item.spdGain);
       statNotes.push(`速+${item.spdGain}`);
     }
     if (item.intGain) {
-      state.intBonus = Math.min(STAT_MAX_CAP, (state.intBonus || 0) + item.intGain);
+      state.intBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, (state.intBonus || 0) + item.intGain);
       statNotes.push(`智+${item.intGain}`);
     }
     if (statNotes.length) gains.push(`永久提升(${statNotes.join("/")})`);
@@ -2486,8 +2676,27 @@ function renderAll() {
   document.getElementById("infoEvoEnergy").textContent = `${state.evoEnergy} / ${state.evoThreshold}`;
   const reqLvEl = document.getElementById("infoEvoReqLv");
   if (reqLvEl) {
-    reqLvEl.textContent = `需達 Lv.${reqEvoLv} 以上（目前 Lv.${state.level}${lvMet ? "・已達標" : "・未達標"}）`;
-    reqLvEl.style.color = lvMet ? "var(--ok)" : "var(--warn)";
+    if ((m.stage || 0) >= 10) {
+      reqLvEl.textContent = "已達最高進化階段（萬象神格期・階段10）";
+      reqLvEl.style.color = "var(--ok)";
+    } else {
+      reqLvEl.textContent = `需達 Lv.${reqEvoLv} 以上（目前 Lv.${state.level}${lvMet ? "・已達標" : "・未達標"}）`;
+      reqLvEl.style.color = lvMet ? "var(--ok)" : "var(--warn)";
+    }
+  }
+  const godRebirthEl = document.getElementById("infoGodRebirth");
+  if (godRebirthEl) {
+    const curTurn = Number(state.godRebirth || 0);
+    if (curTurn >= GOD_REBIRTH_MAX) {
+      godRebirthEl.textContent = `第 ${curTurn} / ${GOD_REBIRTH_MAX} 轉（九轉圓滿）`;
+    } else if ((m.stage || 0) >= 10) {
+      const nextTurn = curTurn + 1;
+      const needLv = getGodRebirthReqLevel(nextTurn);
+      const needEn = getGodRebirthReqEnergy(nextTurn);
+      godRebirthEl.textContent = `第 ${curTurn} / ${GOD_REBIRTH_MAX} 轉（第${nextTurn}轉需 Lv.${needLv} 與能量 ${needEn}）`;
+    } else {
+      godRebirthEl.textContent = `第 ${curTurn} / ${GOD_REBIRTH_MAX} 轉（需先達階段10成神）`;
+    }
   }
   document.getElementById("infoZone").textContent = m.zone;
   document.getElementById("infoIntro").textContent = m.intro;
@@ -2582,7 +2791,7 @@ function renderAll() {
       const mu = getElementMatchupMultiplier(meta.attrs, activeBattle.attrs || []);
       const btn = document.createElement("button");
       btn.className = "choice-item-btn";
-      btn.textContent = `${skName} [${meta.tierName}｜${meta.type === "PHYS" ? "物理" : "魔法"} ${meta.power}x｜${meta.attrs.join("・")}｜對敵${mu.label}]`;
+      btn.textContent = `${skName} [${meta.tierName}｜${meta.type === "PHYS" ? "物理" : "魔法"}｜${meta.attrs.join("・")}｜對敵${mu.label.replace(/\(.*?\)/, "")}]`;
       btn.onclick = () => executeBattleSkill(skName);
       skSelList.appendChild(btn);
     }
@@ -2602,21 +2811,59 @@ function renderAll() {
     skCapBox.style.display = "block";
     const newMeta = getSkillMeta(pendingSkillChoice.skillName);
     document.getElementById("skillCapTitle").textContent =
-      `⚠️ 技能欄已滿（4/4）！來自【${pendingSkillChoice.sourceLabel}】的新技能：【${pendingSkillChoice.skillName}】（${newMeta.tierName}・${newMeta.type === "PHYS" ? "物理" : "魔法"} ${newMeta.power}x）：`;
+      `⚠️ 技能欄已滿（4/4）！來自【${pendingSkillChoice.sourceLabel}】的新技能：【${pendingSkillChoice.skillName}】（${newMeta.tierName}・${newMeta.type === "PHYS" ? "物理" : "魔法"}）：`;
     skCapList.innerHTML = "";
-    state.skills.forEach((existingSk, idx) => {
-      const exMeta = getSkillMeta(existingSk);
-      const btn = document.createElement("button");
-      btn.className = "choice-item-btn";
-      btn.textContent = `🗑️ 遺忘【${existingSk}】(${exMeta.tierName}・${exMeta.type === "PHYS" ? "物理" : "魔法"}) → 改學【${pendingSkillChoice.skillName}】`;
-      btn.onclick = () => resolvePendingSkillReplace(idx);
-      skCapList.appendChild(btn);
-    });
-    const discardBtn = document.createElement("button");
-    discardBtn.className = "choice-item-btn";
-    discardBtn.textContent = `🚫 放棄習得【${pendingSkillChoice.skillName}】（保留現有 4 種技能）`;
-    discardBtn.onclick = () => resolvePendingSkillDiscard();
-    skCapList.appendChild(discardBtn);
+
+    if (pendingSkillChoice.confirmAction) {
+      const ca = pendingSkillChoice.confirmAction;
+      const warnDiv = document.createElement("div");
+      warnDiv.style.cssText = "color:var(--warn);font-size:0.83rem;margin-bottom:8px;padding:7px 9px;background:#26171d;border:1px solid #8f3b52;border-radius:8px;";
+      warnDiv.textContent = ca.type === "REPLACE"
+        ? `❗ 再次確認：確定要永久遺忘【${state.skills[ca.index]}】，並改為習得【${pendingSkillChoice.skillName}】嗎？`
+        : `❗ 再次確認：確定要永久放棄習得新技能【${pendingSkillChoice.skillName}】嗎？`;
+      skCapList.appendChild(warnDiv);
+
+      const yesBtn = document.createElement("button");
+      yesBtn.className = "choice-item-btn";
+      yesBtn.style.borderColor = "#ff6b6b";
+      yesBtn.textContent = ca.type === "REPLACE"
+        ? `✅ 確認遺忘【${state.skills[ca.index]}】並替換`
+        : `✅ 確認放棄【${pendingSkillChoice.skillName}】`;
+      yesBtn.onclick = () => {
+        if (ca.type === "REPLACE") resolvePendingSkillReplace(ca.index);
+        else resolvePendingSkillDiscard();
+      };
+      skCapList.appendChild(yesBtn);
+
+      const backBtn = document.createElement("button");
+      backBtn.className = "choice-item-btn";
+      backBtn.textContent = "↩️ 返回重新選擇";
+      backBtn.onclick = () => {
+        pendingSkillChoice.confirmAction = null;
+        renderAll();
+      };
+      skCapList.appendChild(backBtn);
+    } else {
+      state.skills.forEach((existingSk, idx) => {
+        const exMeta = getSkillMeta(existingSk);
+        const btn = document.createElement("button");
+        btn.className = "choice-item-btn";
+        btn.textContent = `🗑️ 遺忘【${existingSk}】(${exMeta.tierName}・${exMeta.type === "PHYS" ? "物理" : "魔法"}) → 改學【${pendingSkillChoice.skillName}】`;
+        btn.onclick = () => {
+          pendingSkillChoice.confirmAction = { type: "REPLACE", index: idx };
+          renderAll();
+        };
+        skCapList.appendChild(btn);
+      });
+      const discardBtn = document.createElement("button");
+      discardBtn.className = "choice-item-btn";
+      discardBtn.textContent = `🚫 放棄習得【${pendingSkillChoice.skillName}】（保留現有 4 種技能）`;
+      discardBtn.onclick = () => {
+        pendingSkillChoice.confirmAction = { type: "DISCARD" };
+        renderAll();
+      };
+      skCapList.appendChild(discardBtn);
+    }
   }
 
   const chBox = document.getElementById("choiceBox");
@@ -2637,23 +2884,98 @@ function renderAll() {
     }
   }
 
+  const grBox = document.getElementById("godRebirthBox");
+  const grList = document.getElementById("godRebirthList");
+  if (grBox && grList) {
+    const curTurn = Number(state.godRebirth || 0);
+    if ((m.stage || 0) >= 10 && curTurn < GOD_REBIRTH_MAX && canGodRebirth()) {
+      const nextTurn = curTurn + 1;
+      const needLv = getGodRebirthReqLevel(nextTurn);
+      const needEn = getGodRebirthReqEnergy(nextTurn);
+      grBox.style.display = "block";
+      document.getElementById("godRebirthTitle").textContent =
+        `🌌 神格條件已滿足！可進行【神格第 ${nextTurn} / ${GOD_REBIRTH_MAX} 轉】突破`;
+      grList.innerHTML = "";
+      const btn = document.createElement("button");
+      btn.className = "choice-item-btn";
+      btn.textContent = `✨ 執行神格第 ${nextTurn} 轉突破（消耗 ${needEn} 進化能量、等級重置為 Lv.1 並永久強化血魔與四維，目前 Lv.${state.level}／需求 Lv.${needLv}）`;
+      btn.onclick = executeGodRebirth;
+      grList.appendChild(btn);
+    } else {
+      grBox.style.display = "none";
+      grList.innerHTML = "";
+    }
+  }
+
   const abBox = document.getElementById("abilityBox");
   abBox.style.display = abilityOpen ? "block" : "none";
   if (abilityOpen) {
-    const skillDetails = state.skills.map(sk => {
+    const caps = getStageCaps(m.stage || 0, state.godRebirth || 0);
+    const buff = getActiveTempBuff();
+    const skillPills = state.skills.map(sk => {
       const meta = getSkillMeta(sk);
-      return `${sk}[${meta.type === "PHYS" ? "物理" : "魔法"}/${meta.attrs.join("・")}]`;
-    }).join("、");
+      return `<span class="skill-tag-pill">${sk}（${meta.type === "PHYS" ? "物理" : "魔法"}・${meta.attrs.join("/")}）</span>`;
+    }).join("");
+    const affBadges = NINE_ELEMENTS_LIST.map(el =>
+      `<span class="skill-tag-pill" style="border-color:#2b3549;">${el}：<strong>${(state.attrAffinity && state.attrAffinity[el]) || 0}</strong></span>`
+    ).join("");
+
     document.getElementById("abilityContent").innerHTML = `
-      <div>當前種族：${m.name}（${m.stageName}）</div>
-      <div>當前等級：Lv.${state.level}（下一階需 Lv.${reqEvoLv} 以上）</div>
-      <div>血量上限：${state.maxHp} / ${HP_MP_MAX_CAP} ｜ 魔力上限：${state.maxMp} / ${HP_MP_MAX_CAP}</div>
-      <div>攻擊力：${atk} / ${STAT_MAX_CAP} ｜ 防禦力：${def} / ${STAT_MAX_CAP}</div>
-      <div>速度：${spd} / ${STAT_MAX_CAP} ｜ 智力：${intel} / ${STAT_MAX_CAP}</div>
-      ${getActiveTempBuff().remainingMs > 0 ? `<div style="color:var(--ok);">食物增益：+${getActiveTempBuff().atk}攻/+${getActiveTempBuff().def}防/+${getActiveTempBuff().spd}速/+${getActiveTempBuff().intel}智（剩餘 ${Math.ceil(getActiveTempBuff().remainingMs / 60000)} 分鐘）</div>` : ""}
-      <div>吞噬傾向：聖靈 ${state.devourStats.holy} ／ 畸變 ${state.devourStats.mut} ／ 魔化 ${state.devourStats.abyss}</div>
-      <div>吞噬屬性累積：${NINE_ELEMENTS_LIST.map(el => `${el} ${(state.attrAffinity && state.attrAffinity[el]) || 0}`).join(" ／ ")}</div>
-      <div style="margin-top:4px;color:var(--warn);">已習得技能（${state.skills.length}/4）：${skillDetails}</div>
+      <div class="info-grid">
+        <div class="info-cell-full">
+          <span class="info-k">當前種族與境界</span>
+          <span class="info-v">${m.name}（${m.stageName}｜神格第 ${state.godRebirth || 0} / ${GOD_REBIRTH_MAX} 轉）</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">當前等級</span>
+          <span class="info-v">Lv.${state.level} / 999</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">下階進化門檻</span>
+          <span class="info-v">${(m.stage || 0) >= 10 ? "已達最高進化階級" : `需達 Lv.${reqEvoLv} 以上`}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">血量上限（本階上限）</span>
+          <span class="info-v">${state.maxHp} / ${caps.hpMpCap}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">魔力上限（本階上限）</span>
+          <span class="info-v">${state.maxMp} / ${caps.hpMpCap}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">攻擊力（本階上限）</span>
+          <span class="info-v">${atk} / ${caps.statCap}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">防禦力（本階上限）</span>
+          <span class="info-v">${def} / ${caps.statCap}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">速度（本階上限）</span>
+          <span class="info-v">${spd} / ${caps.statCap}</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-k">智力（本階上限）</span>
+          <span class="info-v">${intel} / ${caps.statCap}</span>
+        </div>
+        ${buff.remainingMs > 0 ? `
+        <div class="info-cell-full" style="border-color:var(--ok);">
+          <span class="info-k" style="color:var(--ok);">食物暫時增益（剩餘 ${Math.ceil(buff.remainingMs / 60000)} 分鐘）</span>
+          <span class="info-v" style="color:var(--ok);">攻擊 +${buff.atk} ｜ 防禦 +${buff.def} ｜ 速度 +${buff.spd} ｜ 智力 +${buff.intel}</span>
+        </div>` : ""}
+        <div class="info-cell-full">
+          <span class="info-k">吞噬進化傾向</span>
+          <span class="info-v">聖靈 ${state.devourStats.holy} ｜ 畸變 ${state.devourStats.mut} ｜ 魔化 ${state.devourStats.abyss}</span>
+        </div>
+        <div class="info-cell-full">
+          <span class="info-k">九大屬性吞噬累積</span>
+          <div>${affBadges}</div>
+        </div>
+        <div class="info-cell-full">
+          <span class="info-k" style="color:var(--warn);">已習得技能（${state.skills.length} / 4）</span>
+          <div>${skillPills}</div>
+        </div>
+      </div>
     `;
   }
 
