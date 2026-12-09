@@ -431,33 +431,6 @@
     color: #dcebff;
   }
 
-  .stage-stats-box {
-    background: #121722;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 10px;
-    margin-bottom: 8px;
-  }
-
-  .stage-stats-title {
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--warn);
-    margin-bottom: 6px;
-  }
-
-  .stage-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 5px 10px;
-    font-size: 0.76rem;
-    color: #c8d4e8;
-  }
-
-  .stage-grid strong {
-    color: var(--ok);
-  }
-
   .dex-controls {
     display: flex;
     flex-wrap: wrap;
@@ -559,6 +532,135 @@
     color: #e6edf7;
   }
 
+
+  .quick-eat-box {
+    margin-top: 8px;
+    background: #101924;
+    border: 1px solid #2ec4b6;
+    border-radius: 10px;
+    padding: 9px;
+    display: none;
+  }
+  .evo-hint-box {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: #141b29;
+    border: 1px solid #354768;
+    font-size: 0.82rem;
+    color: #cfe0fa;
+  }
+  .evo-hint-bar {
+    width: 100%;
+    height: 6px;
+    background: #0b0e14;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+  }
+  .evo-hint-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #6949d7, #ffd166);
+    border-radius: 999px;
+    transition: width 0.2s ease;
+  }
+  .io-box {
+    margin-top: 10px;
+    background: #121722;
+    border: 1px solid #4b7ec9;
+    border-radius: 10px;
+    padding: 10px;
+    display: none;
+    font-size: 0.82rem;
+  }
+  .io-box textarea {
+    width: 100%;
+    min-height: 72px;
+    background: #0d121b;
+    color: #e6edf7;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 7px;
+    font-size: 0.78rem;
+    margin: 6px 0;
+    resize: vertical;
+  }
+
+  /* 視覺與排版質感優化（維持所有原有功能與數值） */
+  body {
+    background:
+      radial-gradient(circle at 15% 0%, rgba(105, 73, 215, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 8%, rgba(46, 196, 182, 0.12), transparent 40%),
+      var(--bg);
+  }
+  .card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+    transition: border-color 0.2s ease, transform 0.15s ease;
+  }
+  .card:hover {
+    border-color: #384661;
+  }
+  .btn-top, .cmd-btn, .b-btn, .choice-item-btn, .mini-btn {
+    transition: transform 0.12s ease, filter 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+  .btn-top:active, .cmd-btn:active, .b-btn:active, .choice-item-btn:active, .mini-btn:active {
+    transform: scale(0.985);
+  }
+  .cmd-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .cmd-adv {
+    background: linear-gradient(135deg, #e06030 0%, #c4471c 100%);
+    box-shadow: 0 4px 14px rgba(216, 90, 42, 0.25);
+  }
+  .cmd-exp {
+    background: linear-gradient(135deg, #7453e3 0%, #5637bd 100%);
+    box-shadow: 0 4px 14px rgba(105, 73, 215, 0.25);
+  }
+  .lore-box {
+    background: linear-gradient(180deg, #131926 0%, #101520 100%);
+  }
+  .story-box {
+    background: linear-gradient(90deg, rgba(124, 196, 255, 0.08) 0%, rgba(19, 25, 38, 0.95) 35%);
+    box-shadow: inset 0 0 0 1px rgba(124, 196, 255, 0.14);
+  }
+
+  /* 背包分頁切換按鍵樣式 */
+  .bag-tab-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .bag-tab-btn {
+    background: var(--card-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+  .bag-tab-btn.active {
+    background: #243149;
+    color: var(--text);
+    border-color: #7cc4ff;
+    box-shadow: 0 0 0 1px rgba(124, 196, 255, 0.25);
+  }
+  .bag-item {
+    background: rgba(31, 39, 55, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 9px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+  }
+  .bag-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
 </style>
 </head>
 <body>
@@ -572,6 +674,7 @@
         <button class="btn-top" id="btnForceUpdate" style="border-color:#4b7ec9;color:#9cc9ff;">🔄 檢查更新</button>
       </div>
       <div class="top-btns">
+        <button class="btn-top" id="btnSaveIO">💾 存檔碼</button>
         <button class="btn-top" id="btnAbility">📊 查看個人資訊</button>
         <button class="btn-top btn-del" id="btnDeleteChar">🗑️ 刪除角色</button>
       </div>
@@ -581,10 +684,6 @@
       <div class="panel-head">
         <span>📚 種族進化圖鑑</span>
         <button class="mini-btn" id="btnCloseDexPanel">收起</button>
-      </div>
-      <div class="stage-stats-box">
-        <div class="stage-stats-title">📊 各階段種族數量統計</div>
-        <div class="stage-grid" id="stageStatsGrid"></div>
       </div>
       <div class="dex-controls">
         <input type="text" id="dexSearch" placeholder="搜尋已接觸魔獸名稱或編號..." />
@@ -620,6 +719,19 @@
       </div>
     </div>
 
+    <div class="io-box" id="saveIoBox">
+      <div class="panel-head">
+        <span>💾 存檔碼匯出／匯入測試</span>
+        <button class="mini-btn" id="btnCloseSaveIo">關閉</button>
+      </div>
+      <div style="color:var(--muted);font-size:0.78rem;">可複製目前存檔碼備份，或貼上存檔碼還原進度。</div>
+      <textarea id="saveIoText" placeholder="點擊「匯出存檔碼」產生字串，或在此貼上存檔碼後按「匯入還原」..."></textarea>
+      <div class="top-btns">
+        <button class="mini-btn" id="btnExportSave">📤 匯出存檔碼</button>
+        <button class="mini-btn" id="btnImportSave" style="border-color:var(--ok);color:var(--ok);">📥 匯入還原</button>
+      </div>
+    </div>
+
     <div class="panel-box" id="abilityBox">
       <div class="panel-head">
         <span>個人資訊與習得技能明細</span>
@@ -635,21 +747,19 @@
     <div class="meta-line"><span class="meta-label">進化階段：</span><span id="infoStage"></span></div>
     <div class="meta-line"><span class="meta-label">稀有度：</span><span id="infoRarity"></span></div>
     <div class="meta-line"><span class="meta-label">屬性：</span><span id="infoAttr"></span></div>
-    <div class="meta-line" style="margin-top:8px;"><span class="meta-label">血脈：</span><span id="infoBloodline"></span></div>
-    <div class="meta-line"><span class="meta-label">進化能量：</span><strong id="infoEvoEnergy" style="color:var(--warn);">0 / 100</strong></div>
-    <div class="meta-line"><span class="meta-label">進化等級門檻：</span><strong id="infoEvoReqLv" style="color:var(--ok);">需達 Lv.12 以上</strong></div>
+    <div class="meta-line" style="margin-top:8px;"><span class="meta-label">進化等級門檻：</span><strong id="infoEvoReqLv" style="color:var(--ok);">需達 Lv.12 以上</strong></div>
     <div class="meta-line"><span class="meta-label">神格轉生（最高九轉）：</span><strong id="infoGodRebirth" style="color:#b892ff;">第 0 / 9 轉（成神後每 80 級可突破一轉）</strong></div>
+    <div class="evo-hint-box" id="evoPathHintBox">
+      <div id="evoPathHintTitle">🧭 進化路線與進度預測</div>
+      <div id="evoPathHintEnergy" style="color:var(--warn);font-weight:700;font-size:0.82rem;margin-top:3px;"></div>
+      <div id="evoPathHintDetail" style="color:var(--muted);font-size:0.78rem;margin-top:2px;"></div>
+      <div class="evo-hint-bar"><div class="evo-hint-fill" id="evoPathHintFill" style="width:0%;"></div></div>
+    </div>
     <div class="meta-line"><span class="meta-label">所在區域：</span><span id="infoZone"></span></div>
 
-    <div class="lore-box">
-      <div class="lore-line"><span class="meta-label">魔物介紹：</span><span id="infoIntro"></span></div>
-      <div class="lore-line"><span class="meta-label">背景設定：</span><span id="infoBg"></span></div>
-    </div>
 
-    <div class="story-box">
-      <div class="story-label">✨ 即時轉生故事劇場</div>
-      <div id="storySceneText"></div>
-    </div>
+
+
 
     <div class="bar-group">
       <div>
@@ -661,7 +771,7 @@
         <div class="bar-track"><div class="bar-fill fill-mp" id="barMp" style="width:100%;"></div></div>
       </div>
       <div>
-        <div class="bar-head"><span>⚡ 體力 (每1分鐘+1)</span><span id="txtStamina">300 / 300</span></div>
+        <div class="bar-head"><span>⚡ 體力 <span id="staminaCountdown" style="color:var(--stamina);font-size:0.78rem;">(已滿)</span></span><span id="txtStamina">300 / 300</span></div>
         <div class="bar-track"><div class="bar-fill fill-stamina" id="barStamina" style="width:100%;"></div></div>
       </div>
       <div>
@@ -671,15 +781,32 @@
     </div>
   </div>
 
-  <!-- 繼續冒險提示卡 -->
-  <div class="card">
-    <div class="continue-title" id="continueTitle"></div>
-    <p class="continue-desc" id="continueDesc"></p>
+  <!-- 整合「冒險中」與「即時轉生故事劇場」（支援回放與經歷動態續寫） -->
+  <div class="card story-box" style="margin-top:0;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div class="continue-title" id="continueTitle" style="margin-bottom:0;"></div>
+      <span id="storyChapterBadge" style="font-size:0.75rem;color:#9cc9ff;background:#1a2538;border:1px solid #35496b;border-radius:999px;padding:2px 9px;">第 1 幕 / 共 1 幕</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0 4px 0;flex-wrap:wrap;">
+      <div class="story-label" style="margin-bottom:0;">✨ 即時轉生故事劇場</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button type="button" class="mini-btn" id="btnStoryPrev" title="回放上一幕">◀ 上一幕</button>
+        <button type="button" class="mini-btn" id="btnStoryNext" title="下一幕">下一幕 ▶</button>
+        <button type="button" class="mini-btn" id="btnStoryAutoPlay" title="從頭自動連播全部幕章" style="border-color:var(--warn);color:var(--warn);">🎞️ 全程連播</button>
+        <button type="button" class="mini-btn" id="btnStoryHistoryToggle">📜 歷史故事</button>
+      </div>
+    </div>
+    <p class="continue-desc" id="storySceneText" style="color:#dbe7fa;margin:0;min-height:3.2em;"></p>
+    <p class="continue-desc" id="continueDesc" style="display:none;"></p>
+    <div id="storyHistoryDrawer" style="display:none;margin-top:9px;padding-top:8px;border-top:1px dashed #35496b;max-height:175px;overflow-y:auto;">
+      <div style="font-size:0.77rem;color:var(--muted);margin-bottom:5px;">點擊任一幕即可切換並回放該段轉生經歷：</div>
+      <div id="storyHistoryList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </div>
   </div>
 
-  <!-- 基本出動指令 -->
+  <!-- 出動指令 -->
   <div class="card">
-    <div class="title-row">🎮 基本出動指令 (每次消耗 5 體力)</div>
+    <div class="title-row">🎮 出動指令 (每次消耗 5 體力)</div>
     <div class="cmd-list" id="cmdListBox">
       <button class="cmd-btn cmd-adv" id="cmdAdventure">
         <div class="cmd-name">🧭 冒險</div>
@@ -713,6 +840,16 @@
         <button class="b-btn skill" id="btnBattleSkill">✨ 施放技能 (消耗15MP)</button>
         <button class="b-btn" id="btnBattleDefend">🛡️ 蓄力防禦 (回10MP)</button>
         <button class="b-btn" id="btnBattleEscape">💨 嘗試撤退</button>
+      </div>
+      <div style="margin-top:7px;">
+        <button class="b-btn" id="btnBattleQuickEat" style="width:100%;border-color:#2ec4b6;color:#9ff7ee;">🍖 戰鬥快捷進食／吞食（消耗回合）</button>
+      </div>
+      <div class="quick-eat-box" id="quickEatBox">
+        <div class="panel-head" style="color:#9ff7ee;">
+          <span>🍖 選擇道具使用（使用後進入敵方回合）</span>
+          <button class="mini-btn" id="btnCloseQuickEat">收起</button>
+        </div>
+        <div id="quickEatList"></div>
       </div>
       <div class="choice-box" id="skillSelectBox" style="border-color:#7cc4ff;">
         <div class="choice-title" style="color:#7cc4ff;">✨ 請選擇要施放的技能（消耗 15 MP；物理吃攻擊、魔法吃智力，並計算屬性相剋）：</div>
@@ -774,7 +911,7 @@ const MONSTER_DEX = (() => {
     "秘銀巨蟹", "星穹夜梟", "熔核火蜥", "冰原巨熊", "赤尾砂蠍", "深海藍鯤", "夢魘彩蝶", "血翼夜蝠",
     "建木樹靈", "天馬駒靈", "黑曜影豹", "寒晶冰蚺", "金烏雛鳥", "忘川冥魚", "符文石傀", "幽霧妖精",
     "赤炎咆虎", "蒼穹風隼", "蝕骨血蛭", "黃金巨蟒", "永夜渡鴉", "銀霜雪狐", "撼地猛獁", "虛空螳螂",
-    "潮汐電鰻", "赤練火蛇", "噬月魔狼", "流光仙鶴", "鐵棘野豬", "灰燼不死鳥", "星輝獅王幼體", "織夢魔蛛",
+    "潮汐電鰻", "赤練火蛇", "噬月魔狼", "流光仙鶴", "鐵棘野豬", "灰燼火禽雛", "星輝獅王幼體", "織夢魔蛛",
     "碧落青蛟", "寒淵冰蛟", "破曉金雕", "地獄三頭犬雛", "鏡花水蛙", "靈脈麒麟雛", "狂暴蠻牛", "隕星玄龜",
     "千刃風螳", "幽冥鬼蝠", "赤晶毒蠍", "霜刃雪豹", "雷獄亞龍", "暗蝕魔鴉", "聖耀雛凰", "裂地蠕蟲",
     "深淵魔鰩", "迷蹤月兔", "怒濤巨鯨", "紫電雷狼", "焚天炎貓", "玄冰靈龜", "疾影飛鼠", "血煞白虎雛",
@@ -787,9 +924,8 @@ const MONSTER_DEX = (() => {
     "星骸骨龍", "幽冥黑豹", "碧海鯤靈", "雷怒巨熊", "霜華九尾", "暗血魔蝠", "天穹聖龍", "裂魂魔狼",
     "晶甲巨蟹", "焚世朱雀雛", "寒夜影貓", "雷震狂獅", "毒霧巨蛇", "古藤木靈", "赤月血狼", "深淵魔龍",
     "蒼穹星鯨", "狂沙地龍", "冰魄白虎", "魔影天狐", "耀金聖龍", "幽暗夜蝠", "烈風影豹", "霜晶冰龍",
-    "雷神天犬", "血魔炎龍", "星辰聖龍", "混沌饕餮雛", "太古應龍雛", "靈曜麒麟", "玄武靈龜", "白虎戰靈",
-    "朱雀炎靈", "青龍天靈", "饕餮凶獸", "窮奇煞獸", "檮杌惡獸", "畢方火禽", "塗山九尾", "燭陰神龍",
-    "應龍始祖", "鯤鵬巨靈", "獬豸神獸", "夔牛雷獸", "白澤瑞獸"
+    "雷神天犬", "血魔炎龍", "星辰聖龍", "混沌饕餮雛", "太古應龍雛", "山海火禽雛", "荒野靈雀", "林間小鹿",
+    "溪畔水獺", "沼澤泥鰍", "岩縫蜥蜴", "古樹幼苗靈", "風谷小隼", "月影幼狐", "沙丘小蠍", "霧林小蟾"
   ].slice(0, 150);
 
   const NINE_ELEMENTS = ["光", "暗", "時間", "空間", "金", "木", "水", "火", "土"];
@@ -799,6 +935,29 @@ const MONSTER_DEX = (() => {
     ["火", "土"], ["水", "木"], ["火", "空間"], ["水", "時間"], ["光", "暗"],
     ["暗", "火"], ["木", "水"], ["金", "時間"], ["暗", "金"], ["水", "光"]
   ];
+
+  // 依據魔物名稱與稱號中的意象字詞推導對應的九大元素，確保名稱與屬性高度一致
+  const ELEMENT_KEYWORD_RULES = [
+    { elem: "水", regex: /水|海|鯤|潮|濤|泉|川|河|鯨|魚|鰻|蛙|蟾|碧海|深海|藍鯤|忘川|鏡花水|潮汐|怒濤/ },
+    { elem: "火", regex: /火|炎|焰|熔|焚|赤霄|灰燼|不死鳥|朱雀|凰|鳳|金烏|赤日|流炎|烈焰|紅蓮|畢方|燭陰|燭龍/ },
+    { elem: "光", regex: /光|聖|耀|陽|曉|輝|日|星|耀陽|破曉|聖輝|聖耀|流光|耀金|白澤|麒麟|應龍|靈曜/ },
+    { elem: "暗", regex: /暗|影|夜|冥|血|幽|魔|煞|黑|毒|瘴|蝕|噩|夢魘|永夜|寂滅|地獄|邪眼|饕餮|窮奇|檮杌|玄冥|九幽/ },
+    { elem: "金", regex: /金|銀|鐵|鋼|刃|雷|電|晶|秘銀|千刃|紫電|雷霆|狂雷|雷神|雷鳴|雷紋|雷獄|雷光|雷怒|雷震|夔牛|白虎/ },
+    { elem: "木", regex: /木|樹|藤|靈狐|狐|鹿|鶴|雀|蝶|兔|隼|鷹|雕|鵬|建木|古藤|青嵐|碧落|青龍|塗山/ },
+    { elem: "土", regex: /土|岩|玄甲|龜|熊|犀|象|牛|獁|石傀|撼地|裂地|隕星|太古岩|狂沙|震岳|玄武/ },
+    { elem: "空間", regex: /空間|虛空|裂界|破空|斷界|星穹|星河|星辰|星骸|天穹|蒼穹|鯤鵬|歸墟|六合|八荒/ },
+    { elem: "時間", regex: /時間|霜|冰|寒|雪|月|暮|晨曦|輪迴|宿命|永恆|太初|太古|燭陰|寒淵|冰魄|霜華/ }
+  ];
+
+  function inferElementsFromName(name) {
+    const matched = [];
+    for (const rule of ELEMENT_KEYWORD_RULES) {
+      if (rule.regex.test(name) && !matched.includes(rule.elem)) {
+        matched.push(rule.elem);
+      }
+    }
+    return matched;
+  }
   const zones = ["晨露荒原", "風語丘陵", "迷霧沼澤", "碎星古道", "建木林海"];
   const baseSkillForms = [
     { suffix: "裂爪", type: "PHYS" },
@@ -855,27 +1014,31 @@ const MONSTER_DEX = (() => {
   };
 
   const pathProfiles = [
-    { path: "EVO", tag: "聖靈", prefix: "聖靈", suffix: "獸", attrs: ["光", "木", "水"], skillType: "MAG", zone: "星輝聖林", atkBase: 26, defBase: 19, spdBase: 25, intBase: 28 },
-    { path: "MUT", tag: "畸變", prefix: "虛空異變", suffix: "獸", attrs: ["時間", "空間", "火"], skillType: "MAG", zone: "時空裂隙", atkBase: 29, defBase: 18, spdBase: 27, intBase: 29 },
-    { path: "DEMON", tag: "魔化", prefix: "深淵魔化", suffix: "魔獸", attrs: ["暗", "火", "空間"], skillType: "PHYS", zone: "永夜魔淵", atkBase: 31, defBase: 20, spdBase: 26, intBase: 24 },
-    { path: "FANG", tag: "狩獵", prefix: "嗜血獵殺", suffix: "掠獸", attrs: ["金", "時間", "暗"], skillType: "PHYS", zone: "血月獵場", atkBase: 30, defBase: 19, spdBase: 32, intBase: 21 },
-    { path: "AEGIS", tag: "鎮守", prefix: "不朽玄甲", suffix: "巨獸", attrs: ["土", "金", "光"], skillType: "PHYS", zone: "崑崙古壁", atkBase: 27, defBase: 24, spdBase: 18, intBase: 23 },
+    { path: "EVO", tag: "聖靈", prefix: "靈脈", suffix: "獸", attrs: ["光", "木", "水"], skillType: "MAG", zone: "星輝聖林", atkBase: 26, defBase: 19, spdBase: 25, intBase: 28 },
+    { path: "MUT", tag: "畸變", prefix: "異變", suffix: "獸", attrs: ["時間", "空間", "火"], skillType: "MAG", zone: "時空裂隙", atkBase: 29, defBase: 18, spdBase: 27, intBase: 29 },
+    { path: "DEMON", tag: "魔化", prefix: "幽暗", suffix: "魔獸", attrs: ["暗", "火", "空間"], skillType: "PHYS", zone: "永夜魔淵", atkBase: 31, defBase: 20, spdBase: 26, intBase: 24 },
+    { path: "FANG", tag: "狩獵", prefix: "疾風獵", suffix: "獸", attrs: ["金", "時間", "暗"], skillType: "PHYS", zone: "血月獵場", atkBase: 30, defBase: 19, spdBase: 32, intBase: 21 },
+    { path: "AEGIS", tag: "鎮守", prefix: "厚甲", suffix: "獸", attrs: ["土", "金", "光"], skillType: "PHYS", zone: "崑崙古壁", atkBase: 27, defBase: 24, spdBase: 18, intBase: 23 },
     { path: "FINAL_GOD", tag: "神級【神】", prefix: "創世聖輝・", suffix: "之神", attrs: ["光", "時間", "空間"], skillType: "MAG", zone: "萬神殿堂", atkBase: 330, defBase: 255, spdBase: 340, intBase: 375 },
     { path: "FINAL_GOD_BEAST", tag: "神級【神獸】", prefix: "太古山海・", suffix: "神獸", attrs: ["光", "金", "木"], skillType: "MAG", zone: "九霄蓬萊", atkBase: 340, defBase: 265, spdBase: 345, intBase: 360 },
     { path: "FINAL_DEMON_GOD", tag: "神級【魔神】", prefix: "滅世深淵・", suffix: "魔神", attrs: ["暗", "時間", "火"], skillType: "MAG", zone: "七柱魔神座", atkBase: 350, defBase: 260, spdBase: 350, intBase: 380 },
     { path: "FINAL_DEMON_BEAST", tag: "神級【魔神獸】", prefix: "混沌凶煞・", suffix: "魔神獸", attrs: ["暗", "空間", "土"], skillType: "PHYS", zone: "大荒歸墟", atkBase: 360, defBase: 270, spdBase: 335, intBase: 340 }
   ];
 
-  // 統一奇幻史詩／山海經／異世界詞彙（不使用阿拉伯數字編號）
-  const epicTitleWords = [
-    "晨曦", "暮色", "星痕", "霜華", "雷鳴", "裂空", "幽篁", "赤霄", "碧落", "玄冥",
-    "炎獄", "風暴", "岩裂", "潮汐", "幻影", "血脈", "晶輝", "暗淵", "聖耀", "狂瀾",
-    "天穹", "地脈", "靈泉", "古森", "荒原", "斷界", "神啟", "魔源", "破曉", "夜幕",
-    "蒼穹", "星河", "寒淵", "烈陽", "紫電", "青嵐", "冥火", "蝕骨", "混沌", "太古",
-    "極光", "嵐風", "震岳", "深海", "孤星", "殘月", "耀金", "黑曜", "流銀", "碧翠",
-    "九幽", "八荒", "六合", "三界", "無垢", "不滅", "永恆", "蒼茫", "鸿蒙", "太初",
-    "輪迴", "宿命", "天罰", "神諭", "魔典", "聖契", "龍魂", "鳳鳴", "麒麟", "玄武",
-    "白虎", "朱雀", "青龍", "饕餮", "窮奇", "檮杌", "混沌", "燭龍", "應龍", "鯤鵬"
+  // 依階級區分稱號意象，避免低階魔物出現神獸／始祖／鴻蒙等高位詞彙
+  const lowMidTitleWords = [
+    "晨曦", "暮色", "霜華", "雷鳴", "幽篁", "碧落", "風暴", "岩裂", "潮汐", "幻影",
+    "晶輝", "狂瀾", "地脈", "靈泉", "古森", "荒原", "破曉", "夜幕", "寒淵", "烈陽",
+    "紫電", "青嵐", "冥火", "蝕骨", "極光", "嵐風", "震岳", "深海", "孤星", "殘月",
+    "耀金", "黑曜", "流銀", "碧翠", "靈動", "疾行", "潛影", "守望", "奔雷", "湧泉"
+  ];
+
+  const highMythicTitleWords = [
+    "星痕", "裂空", "赤霄", "玄冥", "炎獄", "暗淵", "聖耀", "天穹", "斷界", "神啟",
+    "魔源", "蒼穹", "星河", "混沌", "太古", "九幽", "八荒", "六合", "三界", "無垢",
+    "不滅", "永恆", "蒼茫", "鴻蒙", "太初", "輪迴", "宿命", "天罰", "神諭", "魔典",
+    "聖契", "龍魂", "鳳鳴", "麒麟", "玄武", "白虎", "朱雀", "青龍", "饕餮", "窮奇",
+    "檮杌", "燭龍", "應龍", "鯤鵬", "畢方"
   ];
 
   const secondTierEpithets = [
@@ -897,7 +1060,10 @@ const MONSTER_DEX = (() => {
 
   for (let i = 0; i < roots.length; i++) {
     const stars = (i % 2 === 0) ? 1 : 2;
-    const attrs = limitAttrsByRarity(baseAttrCombos[i % baseAttrCombos.length], stars);
+    const nameInferred = inferElementsFromName(roots[i]);
+    const fallbackCombo = baseAttrCombos[i % baseAttrCombos.length];
+    const mergedRootAttrs = [...nameInferred, ...fallbackCombo];
+    const attrs = limitAttrsByRarity(mergedRootAttrs, stars);
     const attrText = attrs.join(" / ");
     const primaryElem = attrs[0];
     const zone = zones[i % zones.length];
@@ -917,7 +1083,6 @@ const MONSTER_DEX = (() => {
       rarityText: `${stars}星・${STAGE_NAMES[0]}`,
       attrs,
       attr: attrText,
-      bloodline: `荒野原生・${attrText}微弱血統`,
       zone,
       innateSkill: innateSkillName,
       innateSkillType: skDef.type,
@@ -943,7 +1108,8 @@ const MONSTER_DEX = (() => {
       const variantRound = Math.floor(idx / roots.length);
       const prof = activeProfiles[idx % activeProfiles.length];
       const core = roots[rootIdx].replace(/小|幼|雛/g, "");
-      const titleWord = epicTitleWords[(idx * 7 + s * 13 + variantRound) % epicTitleWords.length];
+      const titlePool = s >= 6 ? highMythicTitleWords : lowMidTitleWords;
+      const titleWord = titlePool[(idx * 7 + s * 13 + variantRound) % titlePool.length];
       let candidateName = variantRound === 0
         ? `${prof.prefix}${core}${prof.suffix}`
         : `${titleWord}・${prof.prefix}${core}${prof.suffix}`;
@@ -951,15 +1117,17 @@ const MONSTER_DEX = (() => {
       let epIdx = 0;
       while (usedNames.has(candidateName)) {
         const ep = secondTierEpithets[(epIdx + s + idx) % secondTierEpithets.length];
-        const extraWord = epicTitleWords[(idx * 11 + epIdx * 3 + s) % epicTitleWords.length];
+        const extraWord = titlePool[(idx * 11 + epIdx * 3 + s) % titlePool.length];
         candidateName = `${titleWord}${extraWord}・${prof.prefix}${core}${ep}`;
         epIdx++;
       }
       usedNames.add(candidateName);
 
       const stars = s === 10 ? 8 : Math.min(7, 2 + Math.floor((s + 1) / 2));
+      const nameInferred = inferElementsFromName(candidateName);
       const rotated = [...prof.attrs.slice(variantRound % prof.attrs.length), ...prof.attrs.slice(0, variantRound % prof.attrs.length)];
-      const attrs = limitAttrsByRarity(rotated, stars);
+      const mergedEvoAttrs = [...nameInferred, ...rotated];
+      const attrs = limitAttrsByRarity(mergedEvoAttrs, stars);
       const attrText = attrs.join(" / ");
       const categoryLabel = `${stageName}（${prof.tag}）`;
       const hook = funLoreHooks[(idx + s) % funLoreHooks.length];
@@ -978,7 +1146,6 @@ const MONSTER_DEX = (() => {
         rarityText: s === 10 ? `8星・${stageName}（${prof.tag}）` : `${stars}星・${stageName}`,
         attrs,
         attr: attrText,
-        bloodline: `${attrText}血脈`,
         zone: prof.zone,
         innateSkill: innateSkillName,
         innateSkillType: skillType,
@@ -1007,39 +1174,81 @@ const MONSTER_DEX = (() => {
  * 2. 故事生成器
  */
 const STORY_ENGINE = (() => {
-  const openingStories = [
-    (m) => `你睜開雙眼，發現這片魔法世界早已沒有人類的蹤跡——古老城邦化作魔力奔流的廢墟，世間只剩弱肉強食的魔物。你轉生成為「${m.zone}」一隻初級魔物【${m.name}】，腦海與耳邊迴盪著神秘聲音：「去吞噬吧、去進化吧……唯有不斷吞噬與進化，直至成神為止！」`,
-    (m) => `魔力潮汐席捲著已無人類足跡的大地，萬物皆為魔物。你化身為初級魔物【${m.name}】降生於「${m.zone}」，一道古老意志在靈魂深處低語：「吞噬一切所能吞噬的血肉與魔力，跨越每一次進化，直到登臨神格！」`,
-    (m) => `在這個只有魔物生存、人類已徹底滅絕的魔法世界裡，你從沉睡中甦醒，成為初級魔物【${m.name}】。四周魔素翻湧，耳畔傳來不容抗拒的聲音：「別停下，吞噬、進化、再進化——直到你成為真正的神！」`
+  const mesugakiTaunts = [
+    "哈啊～？就這點本事也想當神？先別在這裡丟人現眼了好嗎～♪",
+    "哎呀呀，連這點小事都要靠外掛……啊不對，靠本小姐提點，真虧你活得下去呢～",
+    "哼哼～看你一副蠢蠢欲動的樣子，待會要是被反殺哭鼻子可別找我喔～",
+    "真是的，每次看你晃來晃去都覺得好笑～快點吞下去變強啦，雜魚♪"
   ];
 
+  const openingStories = [
+    (m) => `「哈啊～？居然轉生成這副模樣就想挑戰成神了？真虧你敢做這種白日夢呢～♪」你睜開眼，發現人類早已絕跡的魔法廢土上只剩魔物廝殺。你成了「${m.zone}」的【${m.name}】，腦海裡那道欠揍又帶點傲嬌的聲音立刻炸響：「聽好啦，去吞噬、去進化！要是半途而廢，我可是會笑到肚子痛的喔～！」`,
+    (m) => `「咦？剛醒來就一臉茫然，難道是轉生把腦子震壞了嗎？笑死人了～♪」魔力潮汐席捲無人的荒野，你化身為「${m.zone}」的【${m.name}】，耳畔傳來得意洋洋的低語：「別發呆啦，雜魚！把能吃的、能吞的全部吃光，一路進化到讓諸神都閉嘴為止！」`,
+    (m) => `「哦呀哦呀，這就是號稱要登臨神格的新人？怎麼看都像一盤隨時會涼掉的點心呢～♪」在只剩魔物的世界裡，你以【${m.name}】之姿在「${m.zone}」甦醒，腦中回盪著挑釁般的聲音：「不想被嘲笑的話，就拼命吞噬跟進化給我看吧！」`
+  ];
+
+  function getContextFlavor() {
+    if (typeof state === "undefined" || !state) return "";
+    const flavors = [];
+    const ds = state.devourStats || { holy: 0, mut: 0, abyss: 0 };
+    const ratio = state.evoThreshold > 0 ? state.evoEnergy / state.evoThreshold : 0;
+    const hpRatio = state.maxHp > 0 ? state.hp / state.maxHp : 1;
+
+    if (hpRatio <= 0.35) {
+      flavors.push("「噗哈！血條都快見底了還硬撐，是想假裝冷靜掩飾狼狽嗎？真是可愛又可憐呢～♪」");
+    } else if (state.level >= 200) {
+      flavors.push("「哼、哼哼……算你有點長進，現在這股威壓勉強有那麼一滴滴像樣了，才、才沒有誇你喔！」");
+    } else if (state.level >= 50) {
+      flavors.push("「哎呀？動作居然沒以前那麼笨拙了嘛～不過跟真正的神比起來，還是差得遠呢♪」");
+    }
+
+    if (ds.abyss > ds.holy && ds.abyss > ds.mut && ds.abyss >= 15) {
+      flavors.push("深淵魔氣纏繞周身，「哇喔，黑漆漆的像反派一樣，你這傢伙其實很喜歡這種中二感吧～？」");
+    } else if (ds.mut > ds.holy && ds.mut > ds.abyss && ds.mut >= 15) {
+      flavors.push("時空異變之力閃過殘影，「一閃一閃地晃來晃去，是想用眼花撩亂騙過誰呀～♪」");
+    } else if (ds.holy >= 15) {
+      flavors.push("聖輝在靈核微微發亮，「咦～發光了耶！怎麼，突然想裝成聖潔小天使了嗎？笑死人♪」");
+    }
+
+    if (ratio >= 0.85) {
+      flavors.push("「欸欸！進化能量快滿出來囉！再差一點就能蛻變了，別在最後關頭搞砸喔～♪」");
+    } else if ((state.godRebirth || 0) > 0) {
+      flavors.push(`眉心閃耀著神格第${state.godRebirth}轉印記，「居然真的走到這一步了……哼，算你有點本事，繼續撐下去吧！」`);
+    }
+
+    if (flavors.length === 0) {
+      return " " + mesugakiTaunts[Math.floor(Math.random() * mesugakiTaunts.length)];
+    }
+    return " " + flavors[Math.floor(Math.random() * flavors.length)];
+  }
+
   const exploreStories = [
-    (m, item) => `${m.name}在「${m.zone}」的魔力草叢間鬼鬼祟祟地翻找，尾巴一甩掃落露水，竟從石縫裡挖出了【${item.name}】，彷彿聽見耳邊低語催促著快些吞下。`,
-    (m, item) => `趁著附近強大魔物尚未注意，${m.name}踮起腳尖在古樹根部嗅了嗅，一爪刨出閃著魔光的【${item.name}】，心裡忍不住盤算著這口養分能換來多少進化能量。`,
-    (m, item) => `${m.name}好奇地用鼻子拱開一片發光的苔蘚，意外滾出一顆【${item.name}】，四周靜悄悄的，只有體內渴望進化的本能正在蠢蠢欲動。`,
-    (m, item) => `在「${m.zone}」一處殘破魔法陣旁，${m.name}眨了眨眼盯著角落的【${item.name}】，小心翼翼叼起來時，耳邊似乎又響起那句「不斷吞噬，直至成神」的回音。`
+    (m, item) => `「喂喂，你這副鬼鬼祟祟翻草叢的樣子，活像隻偷吃點心的小賊呢～♪」${m.name}（Lv.${typeof state !== "undefined" ? state.level : 1}）在「${m.zone}」一爪挖出【${item.rarity}・${item.name}】，腦中立刻響起挑釁：「撿到這種東西就得意了嗎？快吞下去啦！」${getContextFlavor()}`,
+    (m, item) => `「嗅嗅聞聞的，鼻子是裝了雷達嗎？笑死人了～♪」${m.name}在「${m.zone}」古樹根部刨出【${item.rarity}・${item.name}】，耳邊毒舌聲跟著催促：「別盯著發呆，這點養分塞牙縫都不夠呢！」${getContextFlavor()}`,
+    (m, item) => `「噗嘻！拱個苔蘚也能滾出【${item.rarity}・${item.name}】，你這運氣該不會把這輩子的好運都用光了吧～？」${m.name}在「${m.zone}」歪頭看著戰利品，體內進化本能蠢蠢欲動。${getContextFlavor()}`,
+    (m, item) => `在「${m.zone}」破魔法陣旁，${m.name}叼起【${item.rarity}・${item.name}】。「小心翼翼的幹嘛？怕被草葉割傷嗎，雜魚～♪」靈魂深處的聲音一邊嘲笑一邊催促吞噬。${getContextFlavor()}`
   ];
 
   const adventureStories = [
-    (m, enemy) => `${m.name}剛踏進「${m.zone}」的迷霧小徑，前方草叢猛地炸開——【${enemy.name}】齜牙咧嘴衝了出來！耳邊的聲音立刻兴奋低語：「上了，吞噬牠，向進化邁進一步！」`,
-    (m, enemy) => `在「${m.zone}」晃蕩時，${m.name}迎面撞上了氣勢洶洶的【${enemy.name}】。兩隻魔物互相瞪視半秒，戰意瞬间點燃，空氣中滿是原始的獵食氣息。`,
-    (m, enemy) => `${m.name}正想看看前方有什麼新鮮事，【${enemy.name}】卻從高處躍下攔住去路！這場沒有人類旁觀的魔物對決，正是吞噬與成長的最佳舞台。`,
-    (m, enemy) => `魔力在「${m.zone}」隱隱震動，【${enemy.name}】低吼著現身在${m.name}面前——想要走向神級，眼前的敵人便是必經的試煉。`
+    (m, enemy) => `「哇哦！前面衝出【${enemy.name}】（Lv.${enemy.level}）囉！你腿沒軟吧，大～冒～險～家～？♪」${m.name}（Lv.${typeof state !== "undefined" ? state.level : 1}）在「${m.zone}」被迎面攔下，耳邊立刻興奮煽風點火：「上啊！打趴牠再吞掉，別讓我失望喔！」${getContextFlavor()}`,
+    (m, enemy) => `在「${m.zone}」撞見氣勢洶洶的【${enemy.name}】（Lv.${enemy.level}）。「怎麼，兩隻魔物大眼瞪小眼是在比誰比較呆嗎？快動手啦，雜魚～♪」戰意瞬間點燃！${getContextFlavor()}`,
+    (m, enemy) => `【${enemy.name}】（Lv.${enemy.level}）從高處躍下擋住${m.name}的去路。「哎呀呀，送上門的沙包耶～要是連這都打不贏，乾脆躺平算了呢♪」獵食的火花在空氣中炸開。${getContextFlavor()}`,
+    (m, enemy) => `「喂！魔力震動了，【${enemy.name}】（Lv.${enemy.level}）擺出很兇的架勢喔！你可別嚇到漏尿了呢～♪」${m.name}在「${m.zone}」迎戰強敵，向神座再逼近一步。${getContextFlavor()}`
   ];
 
   const trainStories = [
-    (m, picked) => `${m.name}在僻靜空地反覆磨練本能，汗水與${m.attr}氣息交織，【${picked}】在一次次突破極限中變得更加紮實。`,
-    (m, picked) => `迎著微風與試煉節奏，${m.name}專注鍛鍊身軀與意志，【${picked}】隨之穩步提升，為下一場吞噬做好準備。`
+    (m, picked) => `「哈啊？揮汗如雨地練【${picked}】，怎麼，平常太弱所以現在才急了嗎～？♪」${m.name}（Lv.${typeof state !== "undefined" ? state.level : 1}）在空地反覆鍛鍊，${m.attr}氣息隨之翻湧。${getContextFlavor()}`,
+    (m, picked) => `「嗯～算你還算聽話，乖乖把【${picked}】練起來吧！要是偷懶，我可是會狠狠嘲笑你的喔～♪」${m.name}專注磨練身軀，為下一場吞噬蓄積力量。${getContextFlavor()}`
   ];
 
   const eatStories = [
-    (m, item) => `${m.name}一口吞下【${item.name}】，暖流順著經脈擴散全身，體內的進化能量隨之湧動翻騰。`,
-    (m, item) => `將【${item.name}】化作養分吞噬後，${m.name}感覺血脈微微發燙，一股新的力量正在體內悄然凝聚。`
+    (m, item) => `「啊——姆！一口就把【${item.rarity}・${item.name}】吞下去了，吃相還是一樣急躁呢～♪」${m.name}體內暖流湧動，進化能量隨之翻騰。${getContextFlavor()}`,
+    (m, item) => `將【${item.rarity}・${item.name}】吞噬化作養分後，「怎麼樣？暖呼呼的感覺很舒服吧？別光享受，快把力量變成進化的燃料啦～♪」${getContextFlavor()}`
   ];
 
   const evoStories = [
-    (prevName, nextM) => `耀眼的光芒與狂暴氣息包圍了${prevName}！身軀在劇烈蛻變中重組，當光芒散去時，全新的「${nextM.name}」已昂首立於天地之間。`,
-    (prevName, nextM) => `吞噬累積的進化能量終於爆發！${prevName}打破原有種族桎梏，化為氣勢截然不同的「${nextM.name}」，踏上更高維度的傳說之路。`
+    (prevName, nextM) => `「哇啊——！真的進化了耶？！光芒閃到眼睛都快睜不開了啦～♪」${prevName}在劇烈蛻變中重組，化為全新的「${nextM.name}」（${nextM.stageName}），「哼哼，算你有點用，繼續往成神衝吧！」`,
+    (prevName, nextM) => `進化能量轟然爆發！${prevName}打破種族界線，蛻變為氣勢驚人的「${nextM.name}」（${nextM.stageName}）。「哇喔，居然真的變強了……才、才沒有替你高興呢，雜魚♪」`
   ];
 
   function pick(arr) {
@@ -1130,9 +1339,9 @@ function getElementMatchupMultiplier(skillAttrs, targetAttrs) {
   }
 
   let label = "一般";
-  if (bestMult >= 1.3) label = `剋制(${bestMult.toFixed(2)}x)`;
-  else if (bestMult > 1.0) label = `微剋(${bestMult.toFixed(2)}x)`;
-  else if (bestMult < 1.0) label = `抵抗(${bestMult.toFixed(2)}x)`;
+  if (bestMult >= 1.3) label = "剋制";
+  else if (bestMult > 1.0) label = "微剋";
+  else if (bestMult < 1.0) label = "抵抗";
 
   return { multiplier: bestMult, label, hasAdvantage, hasResist };
 }
@@ -1256,7 +1465,7 @@ const ITEM_CATALOG = {
     attrs: ["光", "水"], attrTag: "光 / 水", tendencyTag: "holy", hpHeal: 40, mpHeal: 40,
     evoChance: 0.42, evoGainMin: 2, evoGainMax: 4, statChance: 0.55,
     maxHpGain: 8, maxMpGain: 6, atkGain: 2, defGain: 1, spdGain: 1, intGain: 2,
-    attrOverride: "光 / 水", bloodlineOverride: "聖輝靈脈・光水血統", skillChance: 0.36,
+    attrOverride: "光 / 水", skillChance: 0.36,
     desc: "【稀有級寶物】屬性【光 / 水】｜吞食有機率獲得進化能量(2~4)、能力成長與同屬性稀有級技能。"
   },
   ironBeastStew: {
@@ -1270,7 +1479,7 @@ const ITEM_CATALOG = {
     attrs: ["金", "土"], attrTag: "金 / 土", tendencyTag: "holy", hpHeal: 55, mpHeal: 45,
     evoChance: 0.48, evoGainMin: 3, evoGainMax: 6, statChance: 0.62,
     maxHpGain: 14, maxMpGain: 8, atkGain: 3, defGain: 3, spdGain: 2, intGain: 2,
-    attrOverride: "金 / 土", bloodlineOverride: "黑鐵壁壘・金土血統", skillChance: 0.40,
+    attrOverride: "金 / 土", skillChance: 0.40,
     desc: "【黑鐵級寶物】屬性【金 / 土】｜吞食有機率獲得進化能量(3~6)、永久提升能力與黑鐵級技能。"
   },
   azureSpiritSoup: {
@@ -1284,7 +1493,7 @@ const ITEM_CATALOG = {
     attrs: ["時間", "水"], attrTag: "時間 / 水", tendencyTag: "mut", hpHeal: 70, mpHeal: 70,
     evoChance: 0.54, evoGainMin: 4, evoGainMax: 8, statChance: 0.68,
     maxHpGain: 20, maxMpGain: 14, atkGain: 4, defGain: 3, spdGain: 5, intGain: 5,
-    attrOverride: "時間 / 水", bloodlineOverride: "青銅古紋・時水血統", skillChance: 0.44,
+    attrOverride: "時間 / 水", skillChance: 0.44,
     desc: "【青銅級寶物】屬性【時間 / 水】｜吞食有機率獲得進化能量(4~8)、永久提升能力與青銅級技能。"
   },
   silverMoonFeast: {
@@ -1298,7 +1507,7 @@ const ITEM_CATALOG = {
     attrs: ["光", "空間", "時間"], attrTag: "光 / 空間 / 時間", tendencyTag: "holy", hpHeal: 95, mpHeal: 95,
     evoChance: 0.6, evoGainMin: 6, evoGainMax: 11, statChance: 0.72,
     maxHpGain: 28, maxMpGain: 20, atkGain: 5, defGain: 4, spdGain: 6, intGain: 6,
-    attrOverride: "光 / 空間 / 時間", bloodlineOverride: "白銀星輝・光時空血統", skillChance: 0.48,
+    attrOverride: "光 / 空間 / 時間", skillChance: 0.48,
     desc: "【白銀級寶物】屬性【光 / 空間 / 時間】｜吞食有機率獲得進化能量(6~11)、永久提升能力與白銀級技能。"
   },
   goldenDragonRoast: {
@@ -1312,7 +1521,7 @@ const ITEM_CATALOG = {
     attrs: ["光", "金", "火"], attrTag: "光 / 金 / 火", tendencyTag: "holy", hpHeal: 130, mpHeal: 130,
     evoChance: 0.65, evoGainMin: 8, evoGainMax: 14, statChance: 0.76,
     maxHpGain: 38, maxMpGain: 26, atkGain: 7, defGain: 6, spdGain: 7, intGain: 7,
-    attrOverride: "光 / 金 / 火", bloodlineOverride: "黃金曜陽・聖金火血統", skillChance: 0.52,
+    attrOverride: "光 / 金 / 火", skillChance: 0.52,
     desc: "【黃金級寶物】屬性【光 / 金 / 火】｜吞食有機率獲得進化能量(8~14)、強化血魔與四維並領悟黃金級技能。"
   },
   diamondPrismNectar: {
@@ -1326,7 +1535,7 @@ const ITEM_CATALOG = {
     attrs: ["空間", "時間", "光"], attrTag: "空間 / 時間 / 光", tendencyTag: "mut", hpHeal: 180, mpHeal: 180,
     evoChance: 0.7, evoGainMin: 11, evoGainMax: 18, statChance: 0.8,
     maxHpGain: 50, maxMpGain: 35, atkGain: 9, defGain: 8, spdGain: 10, intGain: 10,
-    attrOverride: "空間 / 時間 / 光", bloodlineOverride: "鑽石星痕・時空光血統", skillChance: 0.56,
+    attrOverride: "空間 / 時間 / 光", skillChance: 0.56,
     desc: "【鑽石級寶物】屬性【空間 / 時間 / 光】｜吞食有機率獲得進化能量(11~18)、永久提升能力並領悟鑽石級技能。"
   },
   mutCore: {
@@ -1334,7 +1543,7 @@ const ITEM_CATALOG = {
     attrs: ["時間", "空間", "木"], attrTag: "時間 / 空間 / 木", tendencyTag: "mut", hpHeal: 220, mpHeal: 220,
     evoChance: 0.75, evoGainMin: 14, evoGainMax: 22, statChance: 0.84,
     maxHpGain: 65, maxMpGain: 45, atkGain: 12, defGain: 10, spdGain: 13, intGain: 13,
-    attrOverride: "時間 / 空間 / 木", bloodlineOverride: "畸變源核・時空木血統", skillChance: 0.60,
+    attrOverride: "時間 / 空間 / 木", skillChance: 0.60,
     desc: "【史詩級寶物】屬性【時間 / 空間 / 木】｜吞食有機率獲得進化能量(14~22)、高幅成長能力並領悟史詩級技能。"
   },
   abyssPearl: {
@@ -1342,7 +1551,7 @@ const ITEM_CATALOG = {
     attrs: ["暗", "火", "空間"], attrTag: "暗 / 火 / 空間", tendencyTag: "abyss", hpHeal: 220, mpHeal: 240,
     evoChance: 0.75, evoGainMin: 15, evoGainMax: 24, statChance: 0.84,
     maxHpGain: 68, maxMpGain: 48, atkGain: 14, defGain: 11, spdGain: 12, intGain: 14,
-    attrOverride: "暗 / 火 / 空間", bloodlineOverride: "深淵魔珠・暗火空血統", skillChance: 0.60,
+    attrOverride: "暗 / 火 / 空間", skillChance: 0.60,
     desc: "【史詩級寶物】屬性【暗 / 火 / 空間】｜吞食有機率獲得進化能量(15~24)、高幅成長能力並領悟史詩級技能。"
   },
   godRelic: {
@@ -1350,7 +1559,7 @@ const ITEM_CATALOG = {
     attrs: ["光", "暗", "時間"], attrTag: "光 / 暗 / 時間", tendencyTag: "holy", hpHeal: 400, mpHeal: 400,
     evoChance: 0.82, evoGainMin: 20, evoGainMax: 32, statChance: 0.88,
     maxHpGain: 90, maxMpGain: 65, atkGain: 18, defGain: 15, spdGain: 18, intGain: 18,
-    attrOverride: "光 / 暗 / 時間", bloodlineOverride: "太古神魔・光暗時血統", skillChance: 0.66,
+    attrOverride: "光 / 暗 / 時間", skillChance: 0.66,
     desc: "【傳說級寶物】屬性【光 / 暗 / 時間】｜吞食有機率獲得進化能量(20~32)、大幅強化血魔與四維並領悟傳說級技能。"
   },
   mythicGenesisAmbrosia: {
@@ -1358,7 +1567,7 @@ const ITEM_CATALOG = {
     attrs: ["光", "暗", "空間"], attrTag: "光 / 暗 / 空間", tendencyTag: "holy", hpHeal: 999, mpHeal: 999,
     evoChance: 0.95, evoGainMin: 30, evoGainMax: 45, statChance: 0.95,
     maxHpGain: 140, maxMpGain: 100, atkGain: 26, defGain: 22, spdGain: 26, intGain: 26,
-    attrOverride: "光 / 暗 / 空間", bloodlineOverride: "鴻蒙創世・光暗空神格血統", skillChance: 0.82,
+    attrOverride: "光 / 暗 / 空間", skillChance: 0.82,
     desc: "【神話級寶物】屬性【光 / 暗 / 空間】｜吞食獲得豐厚進化能量(30~45)、大幅永久提升能力，任何魔物皆有機會領悟神話級技能！"
   }
 };
@@ -1439,7 +1648,6 @@ const AUTO_SAVE = (() => {
       spdBonus: 0,
       intBonus: 0,
       customAttr: "",
-      customBloodline: "",
       tempBuff: { atk: 0, def: 0, spd: 0, intel: 0, expiresAt: 0 },
       stamina: STAMINA_MAX,
       exp: 0,
@@ -1460,11 +1668,13 @@ const AUTO_SAVE = (() => {
         godRelic: 0
       },
       currentStory: openingStory,
+      storyHistory: [
+        { chapter: 1, title: `第 1 幕・轉生降臨（Lv.1 ${m.name}）`, text: openingStory, ts: Date.now() }
+      ],
       lastStaminaAt: Date.now(),
       lastTickAt: Date.now(),
       logs: [
-        { text: `隨機轉生為初級魔物「${m.name}」（${m.rarityText}，所在地：${m.zone}）。`, cls: "good" },
-        { text: openingStory, cls: "story" }
+        { text: `隨機轉生為初級魔物「${m.name}」（${m.rarityText}，所在地：${m.zone}）。`, cls: "good" }
       ]
     };
   }
@@ -1527,12 +1737,11 @@ const AUTO_SAVE = (() => {
       maxHp: cleanMaxHp,
       mp: Math.max(0, Math.min(cleanMaxMp, Math.floor(Number(raw.mp) || 50))),
       maxMp: cleanMaxMp,
-      atkBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.atkBonus) || 0))),
-      defBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.defBonus) || 0))),
-      spdBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.spdBonus) || 0))),
-      intBonus: Math.max(0, Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, Math.floor(Number(raw.intBonus) || 0))),
+      atkBonus: Math.max(0, Math.min(stageCapObj.statCap, Math.floor(Number(raw.atkBonus) || 0))),
+      defBonus: Math.max(0, Math.min(stageCapObj.statCap, Math.floor(Number(raw.defBonus) || 0))),
+      spdBonus: Math.max(0, Math.min(stageCapObj.statCap, Math.floor(Number(raw.spdBonus) || 0))),
+      intBonus: Math.max(0, Math.min(stageCapObj.statCap, Math.floor(Number(raw.intBonus) || 0))),
       customAttr: typeof raw.customAttr === "string" ? raw.customAttr : "",
-      customBloodline: typeof raw.customBloodline === "string" ? raw.customBloodline : "",
       tempBuff: (raw.tempBuff && Number(raw.tempBuff.expiresAt) > Date.now()) ? { atk: Math.max(0, Math.floor(Number(raw.tempBuff.atk) || 0)), def: Math.max(0, Math.floor(Number(raw.tempBuff.def) || 0)), spd: Math.max(0, Math.floor(Number(raw.tempBuff.spd) || 0)), intel: Math.max(0, Math.floor(Number(raw.tempBuff.intel) || 0)), expiresAt: Number(raw.tempBuff.expiresAt) } : { atk: 0, def: 0, spd: 0, intel: 0, expiresAt: 0 },
       stamina: Math.max(0, Math.min(STAMINA_MAX, Math.floor(Number(raw.stamina) ?? STAMINA_MAX))),
       exp: Math.max(0, Math.floor(Number(raw.exp) || 0)),
@@ -1558,6 +1767,14 @@ const AUTO_SAVE = (() => {
       skills,
       bag,
       currentStory: typeof raw.currentStory === "string" && raw.currentStory.trim() ? raw.currentStory : base.currentStory,
+      storyHistory: Array.isArray(raw.storyHistory) && raw.storyHistory.length > 0
+        ? raw.storyHistory.slice(-40).map((item, idx) => ({
+            chapter: Number(item.chapter) || (idx + 1),
+            title: String(item.title || `第 ${idx + 1} 幕`),
+            text: String(item.text || ""),
+            ts: Number(item.ts) || Date.now()
+          }))
+        : [{ chapter: 1, title: "第 1 幕・轉生奇譚", text: (typeof raw.currentStory === "string" && raw.currentStory.trim() ? raw.currentStory : base.currentStory), ts: Date.now() }],
       lastStaminaAt: Number.isFinite(Number(raw.lastStaminaAt)) ? Number(raw.lastStaminaAt) : (Number(raw.lastTickAt) || Date.now()),
       lastTickAt: Number(raw.lastTickAt) || Date.now(),
       logs: Array.isArray(raw.logs) ? raw.logs.slice(0, 12) : base.logs
@@ -1578,16 +1795,36 @@ const AUTO_SAVE = (() => {
 
   function load() {
     let loaded = null;
+    const candidates = [];
     try {
-      const rawStr = localStorage.getItem(PRIMARY_KEY);
-      if (rawStr) loaded = sanitize(JSON.parse(rawStr));
-      else {
-        const snaps = getSnapshots();
-        if (snaps.length > 0) loaded = sanitize(snaps[0].data);
+      const s1 = localStorage.getItem(PRIMARY_KEY);
+      if (s1) candidates.push(JSON.parse(s1));
+    } catch {}
+    try {
+      const s2 = localStorage.getItem(BACKUP_KEY);
+      if (s2) candidates.push(JSON.parse(s2));
+    } catch {}
+    try {
+      const s3 = sessionStorage.getItem(PRIMARY_KEY);
+      if (s3) candidates.push(JSON.parse(s3));
+    } catch {}
+    try {
+      if (typeof window !== "undefined" && typeof window.name === "string" && window.name.startsWith("ABYSS_SAVE:")) {
+        candidates.push(JSON.parse(window.name.slice("ABYSS_SAVE:".length)));
       }
-    } catch {
+    } catch {}
+    try {
       const snaps = getSnapshots();
-      if (snaps.length > 0) loaded = sanitize(snaps[0].data);
+      if (snaps.length > 0 && snaps[0] && snaps[0].data) candidates.push(snaps[0].data);
+    } catch {}
+
+    for (const cand of candidates) {
+      try {
+        if (cand && typeof cand === "object") {
+          loaded = sanitize(cand);
+          break;
+        }
+      } catch {}
     }
 
     if (!loaded) loaded = newCharacterState();
@@ -1604,10 +1841,25 @@ const AUTO_SAVE = (() => {
     return loaded;
   }
 
+  const BACKUP_KEY = "ABYSS_EVOLUTION_BACKUP_SAVE_V22";
+
   function write(st, forceSnap = false) {
+    if (!st || typeof st !== "object") return;
     const clean = sanitize(st);
+    const serialized = JSON.stringify(clean);
     try {
-      localStorage.setItem(PRIMARY_KEY, JSON.stringify(clean));
+      localStorage.setItem(PRIMARY_KEY, serialized);
+      localStorage.setItem(BACKUP_KEY, serialized);
+    } catch {}
+    try {
+      sessionStorage.setItem(PRIMARY_KEY, serialized);
+    } catch {}
+    try {
+      if (typeof window !== "undefined") {
+        window.name = "ABYSS_SAVE:" + serialized;
+      }
+    } catch {}
+    try {
       const now = Date.now();
       const lastTs = Number(localStorage.getItem(SNAP_TS_KEY) || 0);
       if (forceSnap || now - lastTs > 15000) {
@@ -1678,8 +1930,8 @@ function createRandomEncounter() {
     return {
       type,
       title: "🏛️ 奇遇：古蹟傳承（出現機率 5%）",
-      desc: `${cur.name}在「${cur.zone}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性、血脈或技能。`,
-      roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
+      desc: `${cur.name}在「${cur.zone}」深處發現一座古老符文石碑，古蹟殘留的力量可能帶來進化能量、能力、屬性或技能。`,
+      roleHint: `目前屬性：${getDisplayAttr(cur)}`,
       choices: [
         {
           id: "碑文共鳴",
@@ -1703,10 +1955,6 @@ function createRandomEncounter() {
             if (Math.random() < 0.4) {
               state.customAttr = "光 / 時間 / 土";
               notes.push("屬性轉化為【光 / 時間 / 土】");
-            }
-            if (Math.random() < 0.35) {
-              state.customBloodline = "古碑傳承血脈";
-              notes.push("血脈覺醒為【古碑傳承血脈】");
             }
             if (Math.random() < 0.5) {
               const sk = pickSkillByRankAndAttrs(getSkillRankForMonsterStage(cur.stage), getPlayerAttrs(cur));
@@ -1736,10 +1984,6 @@ function createRandomEncounter() {
               state.spdBonus = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).statCap, state.spdBonus + sGain);
               notes.push(`防禦+${dGain}、速度+${sGain}`);
             }
-            if (Math.random() < 0.3) {
-              state.customBloodline = "古匣秘藏血脈";
-              notes.push("血脈轉化為【古匣秘藏血脈】");
-            }
             setStory(`${cur.name}開啟【古蹟傳承】寶匣，收穫：${notes.join("、")}。`, true);
             pushLog(`奇遇【古蹟傳承・開啟寶匣】：${notes.join("、")}！`, "good");
           }
@@ -1751,8 +1995,8 @@ function createRandomEncounter() {
   return {
     type: "SPRING_BAPTISM",
     title: "💧 奇遇：靈泉洗禮（出現機率 5%）",
-    desc: `${cur.name}在「${cur.zone}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性、血脈或技能。`,
-    roleHint: `目前特質：${getDisplayAttr(cur)}｜${getDisplayBloodline(cur)}`,
+    desc: `${cur.name}在「${cur.zone}」遇見一口散發氤氳靈氣的秘境靈泉，泉水洗禮可能帶來進化能量、能力、屬性或技能。`,
+    roleHint: `目前屬性：${getDisplayAttr(cur)}`,
     choices: [
       {
         id: "沉浸靈泉洗禮",
@@ -1771,10 +2015,6 @@ function createRandomEncounter() {
           if (Math.random() < 0.4) {
             state.customAttr = "水 / 木 / 光";
             notes.push("屬性轉化為【水 / 木 / 光】");
-          }
-          if (Math.random() < 0.35) {
-            state.customBloodline = "靈泉洗禮血脈";
-            notes.push("血脈覺醒為【靈泉洗禮血脈】");
           }
           if (Math.random() < 0.45) {
             const sk = pickSkillByRankAndAttrs(getSkillRankForMonsterStage(cur.stage), getPlayerAttrs(cur));
@@ -1924,13 +2164,16 @@ function gainExp(amount) {
   }
   state.exp += Math.floor(amount);
   let leveledUp = 0;
-  while (state.exp >= state.nextExp && state.level < 999) {
+  let guard = 0;
+  while (state.exp >= state.nextExp && state.level < 999 && guard < 1000) {
+    guard++;
     state.exp -= state.nextExp;
     state.level += 1;
     leveledUp += 1;
-    state.nextExp = Math.round(state.nextExp * 1.18) + 40;
-    state.maxHp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxHp + 18);
-    state.maxMp = Math.min(getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0).hpMpCap, state.maxMp + 10);
+    state.nextExp = Math.max(100, Math.round(state.nextExp * 1.18) + 40);
+    const caps = getStageCaps(getCurrentMonster().stage || 0, state.godRebirth || 0);
+    state.maxHp = Math.min(caps.hpMpCap, state.maxHp + 18);
+    state.maxMp = Math.min(caps.hpMpCap, state.maxMp + 10);
     state.hp = state.maxHp;
     state.mp = state.maxMp;
   }
@@ -1978,7 +2221,7 @@ function executeTrainDirection(dirId) {
     detailText = "攻擊+2、智力+2";
   }
 
-  setStory(STORY_ENGINE.train(cur, detailText), true);
+  setStory(STORY_ENGINE.train(cur, detailText), false);
   pushLog(`訓練完成！獲得 +${expGain} 經驗值、${detailText}（訓練不會觸發進化）。`, "good");
   gainExp(expGain);
   AUTO_SAVE.write(state);
@@ -2026,15 +2269,140 @@ function pushLog(text, cls = "") {
   if (state.logs.length > 10) state.logs.pop();
 }
 
-function setStory(storyText, alsoLog = true) {
-  state.currentStory = storyText;
-  if (alsoLog) {
-    pushLog(`故事：${storyText}`, "story");
+let storyCursorIndex = -1;
+let storyHistoryDrawerOpen = false;
+let storyTypingTimer = null;
+let storyAutoPlayActive = false;
+
+function stopStoryPlayback() {
+  if (storyTypingTimer) {
+    clearInterval(storyTypingTimer);
+    storyTypingTimer = null;
+  }
+  storyAutoPlayActive = false;
+  const autoBtn = document.getElementById("btnStoryAutoPlay");
+  if (autoBtn) autoBtn.textContent = "🎞️ 全程連播";
+}
+
+function getStoryHistoryList() {
+  if (!Array.isArray(state.storyHistory) || state.storyHistory.length === 0) {
+    const m = getCurrentMonster();
+    state.storyHistory = [{
+      chapter: 1,
+      title: `第 1 幕・轉生降臨（Lv.${state.level} ${m.name}）`,
+      text: state.currentStory || m.bg,
+      ts: Date.now()
+    }];
+  }
+  return state.storyHistory;
+}
+
+function playStoryChapter(index, autoAdvance = false) {
+  const hist = getStoryHistoryList();
+  if (hist.length === 0) return;
+  const clamped = Math.max(0, Math.min(hist.length - 1, index));
+  storyCursorIndex = clamped;
+  const entry = hist[clamped];
+
+  if (storyTypingTimer) {
+    clearInterval(storyTypingTimer);
+    storyTypingTimer = null;
+  }
+
+  const sceneEl = document.getElementById("storySceneText");
+  const badgeEl = document.getElementById("storyChapterBadge");
+  if (badgeEl) {
+    badgeEl.textContent = `${entry.title.split("・")[0]} / 共 ${hist.length} 幕`;
+  }
+  if (!sceneEl) return;
+
+  const fullText = entry.text || "";
+  let pos = 0;
+  sceneEl.textContent = "";
+  storyTypingTimer = setInterval(() => {
+    pos += 2;
+    sceneEl.textContent = fullText.slice(0, pos);
+    if (pos >= fullText.length) {
+      clearInterval(storyTypingTimer);
+      storyTypingTimer = null;
+      if (autoAdvance && storyAutoPlayActive) {
+        if (clamped + 1 < hist.length) {
+          setTimeout(() => {
+            if (storyAutoPlayActive) playStoryChapter(clamped + 1, true);
+          }, 950);
+        } else {
+          stopStoryPlayback();
+          renderStoryTheatreUI();
+        }
+      }
+    }
+  }, 24);
+
+  renderStoryTheatreUI();
+}
+
+function renderStoryTheatreUI() {
+  const hist = getStoryHistoryList();
+  if (storyCursorIndex < 0 || storyCursorIndex >= hist.length) {
+    storyCursorIndex = hist.length - 1;
+  }
+  const activeEntry = hist[storyCursorIndex];
+  const badgeEl = document.getElementById("storyChapterBadge");
+  if (badgeEl && activeEntry) {
+    badgeEl.textContent = `第 ${activeEntry.chapter} 幕 / 共 ${hist.length} 幕`;
+  }
+  const sceneEl = document.getElementById("storySceneText");
+  if (sceneEl && !storyTypingTimer && activeEntry) {
+    sceneEl.textContent = activeEntry.text;
+  }
+
+  const prevBtn = document.getElementById("btnStoryPrev");
+  const nextBtn = document.getElementById("btnStoryNext");
+  if (prevBtn) prevBtn.disabled = storyCursorIndex <= 0;
+  if (nextBtn) nextBtn.disabled = storyCursorIndex >= hist.length - 1;
+
+  const drawer = document.getElementById("storyHistoryDrawer");
+  const listEl = document.getElementById("storyHistoryList");
+  if (drawer && listEl) {
+    drawer.style.display = storyHistoryDrawerOpen ? "block" : "none";
+    if (storyHistoryDrawerOpen) {
+      listEl.innerHTML = hist.map((item, idx) => {
+        const isCurrent = idx === storyCursorIndex;
+        return `<button type="button" class="choice-item-btn" style="padding:6px 9px;font-size:0.79rem;margin-bottom:0;${isCurrent ? "border-color:#7cc4ff;background:#1d2b42;" : ""}" onclick="jumpToStoryChapter(${idx})">
+          <strong>${item.title}</strong>：${item.text.slice(0, 34)}${item.text.length > 34 ? "..." : ""}
+        </button>`;
+      }).reverse().join("");
+    }
   }
 }
 
+function jumpToStoryChapter(idx) {
+  stopStoryPlayback();
+  playStoryChapter(idx, false);
+}
+
+function setStory(storyText, alsoLog = false) {
+  stopStoryPlayback();
+  state.currentStory = storyText;
+  const hist = getStoryHistoryList();
+  const nextChapterNum = (hist[hist.length - 1]?.chapter || hist.length) + 1;
+  const m = getCurrentMonster();
+  hist.push({
+    chapter: nextChapterNum,
+    title: `第 ${nextChapterNum} 幕・Lv.${state.level} ${m.name}`,
+    text: storyText,
+    ts: Date.now()
+  });
+  if (hist.length > 40) {
+    hist.splice(0, hist.length - 40);
+  }
+  storyCursorIndex = hist.length - 1;
+
+}
+
 function getCurrentMonster() {
-  return MONSTER_DEX.byId.get(state.selectedId) || MONSTER_DEX.list[0];
+  const sid = (typeof state !== "undefined" && state && state.selectedId) ? state.selectedId : 1;
+  return MONSTER_DEX.byId.get(sid) || MONSTER_DEX.list[0];
 }
 
 function getActiveTempBuff() {
@@ -2052,10 +2420,6 @@ function getActiveTempBuff() {
 
 function getDisplayAttr(m) {
   return state.customAttr ? state.customAttr : m.attr;
-}
-
-function getDisplayBloodline(m) {
-  return state.customBloodline ? state.customBloodline : m.bloodline;
 }
 
 function getPlayerStats() {
@@ -2144,7 +2508,7 @@ function applyEvolutionChoice(targetId) {
   if (!state.skills.includes(evoSk)) { if (state.skills.length < 4) state.skills.push(evoSk); else pendingSkillChoice = { skillName: evoSk, sourceLabel: '進化' }; }
 
   evoChoices = [];
-  setStory(STORY_ENGINE.evolve(prevMonster.name, nextM), true);
+  setStory(STORY_ENGINE.evolve(prevMonster.name, nextM), false);
   pushLog(`【${nextM.categoryLabel}】成功！蛻變為「${nextM.name}」（屬性：${nextM.attr}），下次進化能量需求提升至 ${state.evoThreshold}！`, "good");
   AUTO_SAVE.write(state, true);
   renderAll();
@@ -2194,7 +2558,7 @@ function doExplore() {
 
   state.bag[foundKey] = (state.bag[foundKey] || 0) + 1;
   const item = ITEM_CATALOG[foundKey];
-  setStory(STORY_ENGINE.explore(cur, item), true);
+  setStory(STORY_ENGINE.explore(cur, item), false);
   pushLog(`探索：發現【${item.rarity}】${item.name}（屬性：${item.attrTag}）並已存入背包（探索不獲得經驗值）。`, item.rarityRank >= 6 ? "warn" : "good");
 
   AUTO_SAVE.write(state);
@@ -2257,7 +2621,13 @@ function spawnEnemyMonster() {
   const enemyRank = getSkillRankForMonsterStage(template.stage || 0);
   const enemySkill = pickSkillByRankAndAttrs(enemyRank, enemyAttrs);
 
+    if (!state.unlockedIds.includes(template.id)) {
+      state.unlockedIds.push(template.id);
+      state.unlockedIds.sort((a, b) => a - b);
+    }
+
     return {
+    templateId: template.id,
     name: `${grade}・${template.name}`,
     grade,
     rarityStars,
@@ -2292,7 +2662,7 @@ function doAdventure() {
   // 冒險時 5% 機率隨機出現奇遇（古蹟傳承、靈泉洗禮）
   if (Math.random() < ENCOUNTER_CHANCE) {
     activeEncounter = createRandomEncounter();
-    setStory(`${cur.name}在「${cur.zone}」冒險時觸發了【${activeEncounter.title.replace("🏛️ 奇遇：", "").replace("💧 奇遇：", "").replace("（出現機率 5%）", "")}】！`, true);
+    setStory(`${cur.name}在「${cur.zone}」冒險時觸發了【${activeEncounter.title.replace("🏛️ 奇遇：", "").replace("💧 奇遇：", "").replace("（出現機率 5%）", "")}】！`, false);
     pushLog(`冒險觸發 5% 機率奇遇：【${activeEncounter.title.replace("（出現機率 5%）", "")}】，請選擇應對方式！`, "warn");
     AUTO_SAVE.write(state);
     renderAll();
@@ -2301,7 +2671,7 @@ function doAdventure() {
 
   activeBattle = spawnEnemyMonster();
   const { spd } = getPlayerStats();
-  setStory(STORY_ENGINE.adventure(cur, activeBattle), true);
+  setStory(STORY_ENGINE.adventure(cur, activeBattle), false);
   pushLog(`冒險遭遇：【${activeBattle.name}】（Lv.${activeBattle.level}｜屬性：${activeBattle.attr}｜速度：${activeBattle.spd}），進入回合制戰鬥！`, "warn");
 
   // 3. 速度影響攻擊先後次序；如雙方速度相同則隨機先手
@@ -2378,7 +2748,7 @@ function resolveBattleVictory(enemy) {
   state.bag[lootKey] = (state.bag[lootKey] || 0) + 1;
   const lootItem = ITEM_CATALOG[lootKey];
 
-  setStory(`${cur.name}擊倒【${enemy.name}】，獲得 +${enemy.expReward} 經驗值與 +${enemy.evoEnergyReward} 進化能量${skillMsg}，拾取【${lootItem.rarity}】${lootItem.name}。`, true);
+  setStory(`${cur.name}擊倒【${enemy.name}】，獲得 +${enemy.expReward} 經驗值與 +${enemy.evoEnergyReward} 進化能量${skillMsg}，拾取【${lootItem.rarity}】${lootItem.name}。`, false);
   pushLog(`戰鬥勝出！獲得經驗值 +${enemy.expReward}、進化能量 +${enemy.evoEnergyReward}${skillMsg}，並獲得【${lootItem.rarity}】${lootItem.name}！`, "good");
   gainExp(enemy.expReward);
   checkEvolutionTrigger();
@@ -2470,7 +2840,7 @@ function battleAction(type) {
     skillSelectOpen = false;
     const spdBonusChance = Math.max(-0.2, Math.min(0.25, (spd - activeBattle.spd) * 0.005));
     if (Math.random() < (0.65 + spdBonusChance)) {
-      setStory(`${getCurrentMonster().name}趁隙躍入草叢，成功甩開【${activeBattle.name}】的追擊。`, true);
+      setStory(`${getCurrentMonster().name}趁隙躍入草叢，成功甩開【${activeBattle.name}】的追擊。`, false);
       pushLog(`成功從【${activeBattle.name}】面前撤退。`);
       activeBattle = null;
     } else {
@@ -2550,7 +2920,7 @@ function consumeBagItem(key) {
     if (item.tempDef) buffParts.push(`防+${item.tempDef}`);
     if (item.tempSpd) buffParts.push(`速+${item.tempSpd}`);
     if (item.tempInt) buffParts.push(`智+${item.tempInt}`);
-    setStory(STORY_ENGINE.eat(cur, item), true);
+    setStory(STORY_ENGINE.eat(cur, item), false);
     pushLog(`食用【${item.rarity}】${item.name}（屬性：${item.attrTag}）：回復體力 +${gainSt}（${state.stamina}/${STAMINA_MAX}），30分鐘內暫時${buffParts.join("、")}（無進化能量）。`, "good");
     AUTO_SAVE.write(state);
     renderAll();
@@ -2624,7 +2994,7 @@ function consumeBagItem(key) {
   }
 
     const gainText = gains.length ? gains.join("、") : "僅恢復些許氣息";
-  setStory(STORY_ENGINE.eat(cur, item), true);
+  setStory(STORY_ENGINE.eat(cur, item), false);
   pushLog(`吞食【${item.rarity}】${item.name}（屬性：${item.attrTag}）：${gainText}！`, item.rarityRank >= 6 ? "warn" : "good");
   checkEvolutionTrigger();
   AUTO_SAVE.write(state);
@@ -2649,17 +3019,6 @@ function toggleAbility() {
   renderAll();
 }
 
-function renderStageStats() {
-  const grid = document.getElementById("stageStatsGrid");
-  if (!grid) return;
-  let html = "";
-  for (let s = 0; s <= 10; s++) {
-    const sName = (MONSTER_DEX.stageNames && MONSTER_DEX.stageNames[s]) || "";
-    html += `<div>${sName}：<strong>${MONSTER_DEX.stageCounts[s]}</strong> 種</div>`;
-  }
-  grid.innerHTML = html;
-}
-
 function renderAll() {
   const { m, atk, def, spd, intel } = getPlayerStats();
   const onStars = "★".repeat(m.stars);
@@ -2669,11 +3028,9 @@ function renderAll() {
   document.getElementById("infoStage").textContent = m.stageName;
   document.getElementById("infoRarity").innerHTML = `<span class="star-on">${onStars}</span><span class="star-off">${offStars}</span> (${m.rarityText})`;
   document.getElementById("infoAttr").textContent = getDisplayAttr(m);
-  document.getElementById("infoBloodline").textContent = getDisplayBloodline(m);
   const nextEvoStage = getTargetEvolutionStage();
   const reqEvoLv = EVOLUTION_REQUIRED_LEVELS[nextEvoStage] || 5;
   const lvMet = state.level >= reqEvoLv;
-  document.getElementById("infoEvoEnergy").textContent = `${state.evoEnergy} / ${state.evoThreshold}`;
   const reqLvEl = document.getElementById("infoEvoReqLv");
   if (reqLvEl) {
     if ((m.stage || 0) >= 10) {
@@ -2699,9 +3056,8 @@ function renderAll() {
     }
   }
   document.getElementById("infoZone").textContent = m.zone;
-  document.getElementById("infoIntro").textContent = m.intro;
-  document.getElementById("infoBg").textContent = m.bg;
-  document.getElementById("storySceneText").textContent = state.currentStory || m.bg;
+
+  renderStoryTheatreUI();
 
   document.getElementById("txtHp").textContent = `${state.hp} / ${state.maxHp}`;
   document.getElementById("barHp").style.width = `${Math.min(100, Math.round((state.hp / state.maxHp) * 100))}%`;
@@ -2935,28 +3291,28 @@ function renderAll() {
           <span class="info-v">${(m.stage || 0) >= 10 ? "已達最高進化階級" : `需達 Lv.${reqEvoLv} 以上`}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">血量上限（本階上限）</span>
-          <span class="info-v">${state.maxHp} / ${caps.hpMpCap}</span>
+          <span class="info-k">血量上限</span>
+          <span class="info-v">${state.maxHp}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">魔力上限（本階上限）</span>
-          <span class="info-v">${state.maxMp} / ${caps.hpMpCap}</span>
+          <span class="info-k">魔力上限</span>
+          <span class="info-v">${state.maxMp}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">攻擊力（本階上限）</span>
-          <span class="info-v">${atk} / ${caps.statCap}</span>
+          <span class="info-k">攻擊力</span>
+          <span class="info-v">${atk}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">防禦力（本階上限）</span>
-          <span class="info-v">${def} / ${caps.statCap}</span>
+          <span class="info-k">防禦力</span>
+          <span class="info-v">${def}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">速度（本階上限）</span>
-          <span class="info-v">${spd} / ${caps.statCap}</span>
+          <span class="info-k">速度</span>
+          <span class="info-v">${spd}</span>
         </div>
         <div class="info-cell">
-          <span class="info-k">智力（本階上限）</span>
-          <span class="info-v">${intel} / ${caps.statCap}</span>
+          <span class="info-k">智力</span>
+          <span class="info-v">${intel}</span>
         </div>
         ${buff.remainingMs > 0 ? `
         <div class="info-cell-full" style="border-color:var(--ok);">
@@ -2982,11 +3338,24 @@ function renderAll() {
   const bgBox = document.getElementById("bagBox");
   bgBox.style.display = bagOpen ? "block" : "none";
   if (bagOpen) {
-    const entries = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0);
-    if (!entries.length) {
-      document.getElementById("bagContent").innerHTML = `<div style="color:var(--muted);">背包目前為空，請透過「探索」或「冒險」獲取食物與寶物。</div>`;
-    } else {
-      document.getElementById("bagContent").innerHTML = entries.map(k => {
+    if (typeof bagCategoryTab === "undefined") {
+      bagCategoryTab = "FOOD";
+    }
+    const foodKeys = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0 && ITEM_CATALOG[k].type === "FOOD");
+    const treasureKeys = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0 && ITEM_CATALOG[k].type !== "FOOD");
+
+    const tabBarHtml = `
+      <div class="bag-tab-bar">
+        <button type="button" class="bag-tab-btn ${bagCategoryTab === "FOOD" ? "active" : ""}" onclick="setBagCategoryTab('FOOD')">🍖 食物類（${foodKeys.length}）</button>
+        <button type="button" class="bag-tab-btn ${bagCategoryTab === "TREASURE" ? "active" : ""}" onclick="setBagCategoryTab('TREASURE')">💎 寶物類（${treasureKeys.length}）</button>
+      </div>
+    `;
+
+    const renderBagRows = (keys, emptyMsg) => {
+      if (!keys.length) {
+        return `<div style="color:var(--muted);font-size:0.8rem;padding:6px 2px;">${emptyMsg}</div>`;
+      }
+      return keys.map(k => {
         const it = ITEM_CATALOG[k];
         const qty = state.bag[k];
         return `
@@ -2999,15 +3368,50 @@ function renderAll() {
           </div>
         `;
       }).join("");
-    }
+    };
+
+    const pageBodyHtml = bagCategoryTab === "TREASURE"
+      ? `<div>
+          <div style="font-weight:700;color:var(--warn);font-size:0.82rem;margin-bottom:6px;">💎 寶物類分頁（${treasureKeys.length} 種）</div>
+          ${renderBagRows(treasureKeys, "目前沒有寶物類道具，可透過「探索」或「冒險」獲得。")}
+        </div>`
+      : `<div>
+          <div style="font-weight:700;color:var(--ok);font-size:0.82rem;margin-bottom:6px;">🍖 食物類分頁（${foodKeys.length} 種）</div>
+          ${renderBagRows(foodKeys, "目前沒有食物類道具，可透過「探索」或「冒險」獲得。")}
+        </div>`;
+
+    document.getElementById("bagContent").innerHTML = tabBarHtml + pageBodyHtml;
   }
 
   const logStack = document.getElementById("logStack");
   logStack.innerHTML = "";
-  for (const item of state.logs) {
+  const storyTexts = new Set(
+    (Array.isArray(state.storyHistory) ? state.storyHistory : [])
+      .map(s => String((s && s.text) || "").trim())
+      .filter(Boolean)
+  );
+  if (state.currentStory) storyTexts.add(String(state.currentStory).trim());
+
+  const filteredLogs = (state.logs || []).filter(item => {
+    const t = String((item && item.text) || "").trim();
+    if (!item || !t) return false;
+    if (item.cls === "story") return false;
+    if (t.startsWith("故事：")) return false;
+    if (storyTexts.has(t)) return false;
+    if (
+      t.includes("參悟【古蹟傳承】") ||
+      t.includes("開啟【古蹟傳承】") ||
+      t.includes("接受【靈泉洗禮】") ||
+      t.includes("汲取【靈泉洗禮】") ||
+      t.includes("引動神格本源完成")
+    ) return false;
+    return true;
+  });
+  for (const item of filteredLogs) {
     const div = document.createElement("div");
     div.className = `log-pill ${item.cls || ""}`;
-    div.textContent = item.text;
+    const cleanText = String(item.text || "").replace(/\(\d+(?:\.\d+)?x\)/gi, "");
+    div.textContent = cleanText;
     logStack.appendChild(div);
   }
 
@@ -3016,7 +3420,6 @@ function renderAll() {
     dexPanelEl.style.display = dexOpen ? "block" : "none";
   }
   if (dexOpen) {
-    renderStageStats();
     renderDex();
   }
 }
@@ -3043,11 +3446,10 @@ function renderDexDetailPanel() {
     <div><strong>#${String(target.id).padStart(4, "0")} ${target.name}</strong></div>
     <div>階段：${target.categoryLabel}</div>
     <div>稀有度：${target.rarityText}</div>
-    <div>屬性：${target.attr} ｜ 血脈：${target.bloodline}</div>
+    <div>屬性：${target.attr}</div>
     <div>出沒／棲息區域：${target.zone} ｜ 天賦技能：【${target.innateSkill}】</div>
     <div>基礎能力：攻擊 ${target.atk} ／ 防禦 ${target.def} ／ 速度 ${target.spd || 16} ／ 智力 ${target.intel || 15}</div>
     <div style="margin-top:4px;color:#c8d4e8;">介紹：${target.intro}</div>
-    <div style="color:#c8d4e8;">背景：${target.bg}</div>
   `;
 }
 
@@ -3178,8 +3580,267 @@ document.getElementById("btnForceUpdate").onclick = () => {
   location.replace(baseUrl + "?v=" + Date.now());
 };
 
-AUTO_SAVE.write(state);
+window.addEventListener("pagehide", () => {
+  try { AUTO_SAVE.write(state, true); } catch {}
+});
+window.addEventListener("beforeunload", () => {
+  try { AUTO_SAVE.write(state, true); } catch {}
+});
+
+try {
+  AUTO_SAVE.write(state, true);
+  renderAll();
+} catch (err) {
+  console.error("Startup recovery:", err);
+  state = AUTO_SAVE.newCharacterState();
+  AUTO_SAVE.write(state, true);
+  renderAll();
+}
+
+let quickEatOpen = false;
+let saveIoOpen = false;
+
+function predictEvolutionTendency() {
+  const ds = state.devourStats || { holy: 0, mut: 0, abyss: 0 };
+  const aff = state.attrAffinity || createEmptyAttrAffinity();
+  const topAttrs = Object.entries(aff)
+    .filter(([, v]) => v > 0)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([k, v]) => `${k}(${v})`);
+
+  let tendencyLabel = "均衡吞噬";
+  if (ds.abyss >= ds.holy && ds.abyss >= ds.mut && ds.abyss > 0) {
+    tendencyLabel = "魔化／深淵傾向";
+  } else if (ds.mut >= ds.holy && ds.mut >= ds.abyss && ds.mut > 0) {
+    tendencyLabel = "畸變／時空傾向";
+  } else if (ds.holy > 0) {
+    tendencyLabel = "聖靈／光耀傾向";
+  }
+
+  return { tendencyLabel, topAttrs };
+}
+
+function getStaminaCountdownText() {
+  if (state.stamina >= STAMINA_MAX) return "(已滿)";
+  const anchor = Number(state.lastStaminaAt || state.lastTickAt || Date.now());
+  const remMs = Math.max(0, STAMINA_REGEN_MS - ((Date.now() - anchor) % STAMINA_REGEN_MS));
+  const remSec = Math.max(1, Math.ceil(remMs / 1000));
+  return `(每1分+1・${remSec}秒後+1)`;
+}
+
+function consumeQuickEatInBattle(key) {
+  if (!activeBattle) return;
+  if ((state.bag[key] || 0) <= 0) return;
+  quickEatOpen = false;
+  consumeBagItem(key);
+  if (activeBattle && activeBattle.hp > 0) {
+    enemyTurn();
+    AUTO_SAVE.write(state);
+    renderAll();
+  }
+}
+
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+
+  const cdEl = document.getElementById("staminaCountdown");
+  if (cdEl) cdEl.textContent = getStaminaCountdownText();
+
+  const curM = getCurrentMonster();
+  const hintTitle = document.getElementById("evoPathHintTitle");
+  const hintEnergy = document.getElementById("evoPathHintEnergy");
+  const hintDetail = document.getElementById("evoPathHintDetail");
+  const hintFill = document.getElementById("evoPathHintFill");
+  if (hintTitle && hintEnergy && hintDetail && hintFill) {
+    const { tendencyLabel, topAttrs } = predictEvolutionTendency();
+    const attrSummary = topAttrs.length > 0 ? `強勢屬性：${topAttrs.join("、")}` : "尚未累積屬性吞噬";
+    if ((curM.stage || 0) >= 10) {
+      hintTitle.textContent = `🌌 進化路線：${tendencyLabel}（已達最高進化階段・萬象神格期）`;
+      hintEnergy.textContent = `⚡ 進化能量：${state.evoEnergy} / ${state.evoThreshold}`;
+      hintDetail.textContent = `${attrSummary}；可朝神格轉生（最高九轉）持續突破上限。`;
+      hintFill.style.width = "100%";
+    } else {
+      const nextStage = getTargetEvolutionStage();
+      const reqLv = EVOLUTION_REQUIRED_LEVELS[nextStage] || 5;
+      const ePct = Math.min(100, Math.round((state.evoEnergy / Math.max(1, state.evoThreshold)) * 100));
+      const lvGap = Math.max(0, reqLv - state.level);
+      const enGap = Math.max(0, state.evoThreshold - state.evoEnergy);
+      hintTitle.textContent = `🧭 進化路線：${tendencyLabel}（能量進度 ${ePct}%）`;
+      hintEnergy.textContent = `⚡ 進化能量：${state.evoEnergy} / ${state.evoThreshold}（還差 ${enGap}）`;
+      hintDetail.textContent = `下階段需 能量 ${state.evoThreshold} 且 Lv.${reqLv}（差 ${lvGap}級）｜${attrSummary}`;
+      hintFill.style.width = `${ePct}%`;
+    }
+  }
+
+  const qeBox = document.getElementById("quickEatBox");
+  const qeList = document.getElementById("quickEatList");
+  if (qeBox && qeList) {
+    if (!activeBattle || !quickEatOpen) {
+      qeBox.style.display = "none";
+      qeList.innerHTML = "";
+    } else {
+      qeBox.style.display = "block";
+      const usableKeys = Object.keys(ITEM_CATALOG).filter(k => (state.bag[k] || 0) > 0);
+      if (usableKeys.length === 0) {
+        qeList.innerHTML = `<div style="color:var(--muted);font-size:0.78rem;">背包中沒有可用道具。</div>`;
+      } else {
+        qeList.innerHTML = usableKeys.map(k => {
+          const it = ITEM_CATALOG[k];
+          return `
+            <div class="bag-item">
+              <div>
+                <div><strong>${it.name}</strong> x${state.bag[k]} <span style="color:var(--warn);font-size:0.75rem;">[${it.rarity}]</span></div>
+                <div style="color:var(--muted);font-size:0.75rem;">回HP+${it.hpHeal || 0}／MP+${it.mpHeal || 0}${it.type === "FOOD" ? `／體力+${it.staminaHeal || 0}` : "／有機會加能量與技能"}</div>
+              </div>
+              <button class="mini-btn" onclick="consumeQuickEatInBattle('${k}')">使用</button>
+            </div>
+          `;
+        }).join("");
+      }
+    }
+  }
+
+  const ioBox = document.getElementById("saveIoBox");
+  if (ioBox) ioBox.style.display = saveIoOpen ? "block" : "none";
+};
+
+const _origCheckStaminaTimer = checkStaminaTimer;
+checkStaminaTimer = function() {
+  _origCheckStaminaTimer();
+  const cdEl = document.getElementById("staminaCountdown");
+  if (cdEl) cdEl.textContent = getStaminaCountdownText();
+};
+setInterval(() => {
+  const cdEl = document.getElementById("staminaCountdown");
+  if (cdEl) cdEl.textContent = getStaminaCountdownText();
+}, 1000);
+
+const btnQuickEat = document.getElementById("btnBattleQuickEat");
+if (btnQuickEat) {
+  btnQuickEat.onclick = () => {
+    quickEatOpen = !quickEatOpen;
+    if (quickEatOpen) skillSelectOpen = false;
+    renderAll();
+  };
+}
+const btnCloseQuickEat = document.getElementById("btnCloseQuickEat");
+if (btnCloseQuickEat) {
+  btnCloseQuickEat.onclick = () => {
+    quickEatOpen = false;
+    renderAll();
+  };
+}
+
+const btnSaveIO = document.getElementById("btnSaveIO");
+if (btnSaveIO) {
+  btnSaveIO.onclick = () => {
+    saveIoOpen = !saveIoOpen;
+    if (saveIoOpen) {
+      abilityOpen = false;
+      bagOpen = false;
+      dexOpen = false;
+    }
+    renderAll();
+  };
+}
+const btnCloseSaveIo = document.getElementById("btnCloseSaveIo");
+if (btnCloseSaveIo) {
+  btnCloseSaveIo.onclick = () => {
+    saveIoOpen = false;
+    renderAll();
+  };
+}
+const btnExportSave = document.getElementById("btnExportSave");
+if (btnExportSave) {
+  btnExportSave.onclick = () => {
+    AUTO_SAVE.write(state, true);
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    const ta = document.getElementById("saveIoText");
+    if (ta) {
+      ta.value = code;
+      ta.focus();
+      ta.select();
+    }
+    pushLog("已產生目前角色存檔碼，可複製保存或貼至其他裝置還原。", "good");
+    renderAll();
+  };
+}
+const btnImportSave = document.getElementById("btnImportSave");
+if (btnImportSave) {
+  btnImportSave.onclick = () => {
+    const ta = document.getElementById("saveIoText");
+    if (!ta || !ta.value.trim()) {
+      pushLog("請先貼上有效的存檔碼再進行匯入！", "warn");
+      renderAll();
+      return;
+    }
+    try {
+      const jsonStr = decodeURIComponent(escape(atob(ta.value.trim())));
+      const parsed = JSON.parse(jsonStr);
+      state = AUTO_SAVE.sanitize(parsed);
+      activeBattle = null;
+      activeEncounter = null;
+      quickEatOpen = false;
+      saveIoOpen = false;
+      checkEvolutionTrigger();
+      AUTO_SAVE.write(state, true);
+      pushLog("存檔碼匯入成功，已還原角色狀態！", "good");
+      renderAll();
+    } catch (e) {
+      pushLog("存檔碼格式無效或已損毀，匯入失敗。", "warn");
+      renderAll();
+    }
+  };
+}
 renderAll();
+
+let bagCategoryTab = "FOOD";
+function setBagCategoryTab(tabName) {
+  bagCategoryTab = tabName === "TREASURE" ? "TREASURE" : "FOOD";
+  renderAll();
+}
+
+const btnStoryPrev = document.getElementById("btnStoryPrev");
+if (btnStoryPrev) {
+  btnStoryPrev.onclick = () => {
+    stopStoryPlayback();
+    const hist = getStoryHistoryList();
+    if (storyCursorIndex < 0) storyCursorIndex = hist.length - 1;
+    if (storyCursorIndex > 0) playStoryChapter(storyCursorIndex - 1, false);
+  };
+}
+const btnStoryNext = document.getElementById("btnStoryNext");
+if (btnStoryNext) {
+  btnStoryNext.onclick = () => {
+    stopStoryPlayback();
+    const hist = getStoryHistoryList();
+    if (storyCursorIndex < 0) storyCursorIndex = hist.length - 1;
+    if (storyCursorIndex < hist.length - 1) playStoryChapter(storyCursorIndex + 1, false);
+  };
+}
+const btnStoryAutoPlay = document.getElementById("btnStoryAutoPlay");
+if (btnStoryAutoPlay) {
+  btnStoryAutoPlay.onclick = () => {
+    if (storyAutoPlayActive) {
+      stopStoryPlayback();
+      renderStoryTheatreUI();
+      return;
+    }
+    storyAutoPlayActive = true;
+    btnStoryAutoPlay.textContent = "⏹️ 停止連播";
+    playStoryChapter(0, true);
+  };
+}
+const btnStoryHistoryToggle = document.getElementById("btnStoryHistoryToggle");
+if (btnStoryHistoryToggle) {
+  btnStoryHistoryToggle.onclick = () => {
+    storyHistoryDrawerOpen = !storyHistoryDrawerOpen;
+    renderStoryTheatreUI();
+  };
+}
+
 </script>
 </body>
 </html>
